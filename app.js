@@ -79,7 +79,7 @@ function relDays(date) {
    2. BANCO DE DADOS LOCAL E REGRAS DE NEGÓCIO
    ===================================================================== */
 const STORAGE_KEY = 'limagourmet:v1';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const PAYMENTS = ['Pix', 'Dinheiro', 'Cartão'];
 const UNITS = ['kg', 'g', 'L', 'ml', 'un'];
@@ -969,16 +969,26 @@ function viewConfig() {
   const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
   return `
     <div class="card">
+      <h2>Exportar todos os dados</h2>
+      <p class="muted">Uma planilha Excel (.xlsx) com <b>tudo</b>: resumo mensal, vendas, produtos, ficha técnica, insumos, eventos e despesas — uma aba para cada. Abre no Excel e no Google Planilhas.</p>
+      <div class="stack">
+        <button class="btn btn-block btn-lg" data-action="exportAll">${ICON.download} Exportar tudo (Excel)</button>
+        <button class="btn btn-block btn-outline" data-action="shareAll">📤 Compartilhar planilha</button>
+        <label class="btn btn-block btn-outline">${ICON.upload} Importar planilha<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-change="importXlsx" hidden></label>
+      </div>
+      <p class="hint">Para passar os dados para outro celular: <b>Compartilhar planilha</b> aqui → no outro aparelho, <b>Importar planilha</b>. A importação substitui os dados do aparelho que recebe.</p>
+    </div>
+    <div class="card">
       <h2>Backup dos dados</h2>
       <p class="muted">Seus dados ficam só neste aparelho. Faça backup com frequência (ex.: toda semana) e guarde no Google Drive ou WhatsApp.</p>
       <div class="stack">
-        <button class="btn btn-block" data-action="exportJson">${ICON.download} Exportar backup (JSON)</button>
+        <button class="btn btn-block btn-outline" data-action="exportJson">${ICON.download} Exportar backup (JSON)</button>
         <label class="btn btn-block btn-outline">${ICON.upload} Importar backup<input type="file" accept="application/json,.json" data-change="importJson" hidden></label>
       </div>
     </div>
     <div class="card">
-      <h2>Planilhas (CSV)</h2>
-      <p class="muted">Abre no Excel e Google Planilhas.</p>
+      <h2>Planilhas separadas (CSV)</h2>
+      <p class="muted">Um arquivo por assunto, se preferir.</p>
       <div class="stack">
         <button class="btn btn-block btn-outline" data-action="csvSales">${ICON.download} Vendas (todas)</button>
         <button class="btn btn-block btn-outline" data-action="csvProducts">${ICON.download} Produtos e margens</button>
@@ -1201,6 +1211,8 @@ const actions = {
 
   /* --- Configurações --- */
   exportJson,
+  exportAll: exportAllXlsx,
+  shareAll: shareAllXlsx,
   csvSales: exportSalesCsv,
   csvProducts: exportProductsCsv,
   csvIngredients: exportIngredientsCsv,
@@ -1261,6 +1273,7 @@ const changeHandlers = {
   evItemChange() { syncEvItems(); $('#evSuggest').innerHTML = evSuggestHtml(); },
   radioChip(el) { $$(`input[name="${el.name}"]`).forEach((r) => r.parentElement.classList.toggle('active', r.checked)); },
   importJson(el) { const f = el.files[0]; if (f) importJson(f); el.value = ''; },
+  importXlsx(el) { const f = el.files[0]; if (f) importXlsx(f); el.value = ''; },
 };
 const inputHandlers = {
   catSearch(el) { catState.q = el.value; $('#catList').innerHTML = catalogList(); },
@@ -1437,20 +1450,26 @@ function exportJson() {
   toast('Backup exportado!', 'ok');
 }
 async function importJson(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch (err) { console.error(err); return toast('Arquivo inválido. Escolha um backup .json do Lima Gourmet.', 'error'); }
+  await restoreData(data);
+}
+/** Substitui os dados do app pelos dados importados (JSON ou planilha), após confirmação. */
+async function restoreData(data) {
   try {
-    const data = JSON.parse(await file.text());
     const keys = ['ingredients', 'products', 'sales', 'expenses', 'events'];
     if (!keys.every((k) => Array.isArray(data[k]))) throw new Error('formato');
-    const msg = `Importar backup com ${data.products.length} produto(s), ${data.ingredients.length} insumo(s), ${data.sales.length} venda(s) e ${data.events.length} evento(s)?\nOs dados atuais serão SUBSTITUÍDOS.`;
+    const msg = `Importar dados com ${data.products.length} produto(s), ${data.ingredients.length} insumo(s), ${data.sales.length} venda(s) e ${data.events.length} evento(s)?\nOs dados atuais serão SUBSTITUÍDOS.`;
     if (!await confirmDialog(msg, { ok: 'Importar', danger: true })) return;
     delete data.app; delete data.exportedAt;
     db = Object.assign(emptyDb(), data);
     save(); saleState.cart = [];
-    toast('Backup importado com sucesso!', 'ok');
+    toast('Dados importados com sucesso!', 'ok');
     location.hash = '#dashboard'; navigate();
   } catch (err) {
     console.error(err);
-    toast('Arquivo inválido. Escolha um backup .json do Lima Gourmet.', 'error');
+    toast('Arquivo inválido: os dados não são do Lima Gourmet.', 'error');
   }
 }
 
@@ -1496,6 +1515,221 @@ function exportClosingCsv(m) {
     ...PAYMENTS.map((pm) => { const l = ms.sales.filter((s) => s.payment === pm); return [pm, l.length, csvNum(sum(l, (s) => s.total))]; }), [],
     ['Semana', 'Vendas', 'Total'], ...weeksOfMonth(m, ms.sales).map((w) => [w.name, w.count, csvNum(w.v)])];
   downloadCsv(`lima-gourmet-fechamento-${m}`, rows, false);
+}
+
+/* ---------- Exportar TUDO em uma planilha Excel (.xlsx) ----------
+   Gera um .xlsx de verdade, sem bibliotecas: um arquivo ZIP com XMLs
+   (formato Office Open XML). Uma aba por tipo de dado. Abre no Excel,
+   Google Planilhas, LibreOffice e apps de planilha do celular. */
+
+// CRC-32 (exigido pelo formato ZIP)
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+/** Monta um ZIP simples (sem compressão). files: [{name, data: string}] → Blob */
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  const u16 = (v) => [v & 0xFF, (v >>> 8) & 0xFF];
+  const u32 = (v) => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+  files.forEach((f) => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    // flags 0x0800 = nomes em UTF-8
+    const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)];
+    const local = new Uint8Array([...u32(0x04034B50), ...common]);
+    parts.push(local, name, data);
+    central.push(new Uint8Array([...u32(0x02014B50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), name);
+    offset += local.length + name.length + data.length;
+  });
+  const cdSize = central.reduce((s, p) => s + p.length, 0);
+  const end = new Uint8Array([...u32(0x06054B50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+  return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+const xmlEsc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+  .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const colName = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+
+/* Estilos: 0 normal · 1 cabeçalho (negrito, fundo dourado) · 2 moeda R$ · 3 número · 4 percentual */
+const XLSX_STYLE = { money: 2, num: 3, pct: 4 };
+const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00"/><numFmt numFmtId="165" formatCode="#,##0.###"/><numFmt numFmtId="166" formatCode="0.0&quot;%&quot;"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF4A2C1A"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3E6C4"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+/** sheet: { name, cols: [{h: 'Título', t: 'money'|'num'|'pct'|undefined, w: largura}], rows: [[...]] } */
+function sheetXml({ cols, rows }) {
+  const cell = (v, r, c, style) => {
+    const ref = colName(c) + r;
+    if (v === '' || v == null) return '';
+    if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${style ? ` s="${style}"` : ''}><v>${round(v, 4)}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"${style === 1 ? ' s="1"' : ''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  };
+  const header = `<row r="1">${cols.map((c, i) => cell(c.h, 1, i, 1)).join('')}</row>`;
+  const body = rows.map((row, ri) => `<row r="${ri + 2}">${row.map((v, ci) => cell(v, ri + 2, ci, XLSX_STYLE[cols[ci]?.t] || 0)).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.w || 14}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${header}${body}</sheetData>
+${rows.length ? `<autoFilter ref="A1:${colName(cols.length - 1)}${rows.length + 1}"/>` : ''}
+</worksheet>`;
+}
+
+function buildXlsx(sheets) {
+  const files = [
+    { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+    { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}"${s.hidden ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', data: STYLES_XML },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) })),
+  ];
+  return makeZip(files);
+}
+
+/** Exporta TODOS os dados do app em um único arquivo .xlsx (uma aba por assunto). */
+function buildAllXlsx() {
+  const months = [...new Set([...db.sales.map((s) => s.date.slice(0, 7)), ...db.expenses.map((e) => e.month)])].sort().reverse();
+  const sales = [...db.sales].sort(byDateTime);
+  const sheets = [
+    { name: 'Resumo mensal', cols: [{ h: 'Mês', w: 16 }, { h: 'Nº de vendas', t: 'num' }, { h: 'Faturamento', t: 'money', w: 16 }, { h: 'Custo insumos', t: 'money', w: 16 },
+      { h: 'Despesas extras', t: 'money', w: 16 }, { h: 'Lucro líquido', t: 'money', w: 16 }, { h: 'Ticket médio', t: 'money' }, { h: 'Margem', t: 'pct' }],
+      rows: months.map((m) => { const s = monthSummary(m); return [monthLabel(m), s.count, s.revenue, s.cost, s.expenses, s.profit, s.ticket, s.revenue ? round(s.profit / s.revenue * 100, 1) : 0]; }) },
+    { name: 'Vendas', cols: [{ h: 'Data', w: 12 }, { h: 'Hora', w: 8 }, { h: 'Produto', w: 30 }, { h: 'Quantidade', t: 'num', w: 12 }, { h: 'Preço unitário', t: 'money' },
+      { h: 'Subtotal', t: 'money' }, { h: 'Custo', t: 'money' }, { h: 'Lucro bruto', t: 'money' }, { h: 'Pagamento', w: 11 }, { h: 'Cliente', w: 20 }, { h: 'Nº da venda', w: 14 }],
+      rows: sales.flatMap((s) => s.items.map((i) => [fmtDate(s.date), s.time, i.name, i.qty, i.price, round(i.price * i.qty), round(i.unitCost * i.qty),
+        round((i.price - i.unitCost) * i.qty), s.payment, s.client, s.id])) },
+    { name: 'Produtos', cols: [{ h: 'Produto', w: 30 }, { h: 'Categoria', w: 18 }, { h: 'Ativo', w: 7 }, { h: 'Preço de venda', t: 'money', w: 15 }, { h: 'Custo unitário', t: 'money', w: 15 },
+      { h: 'Margem', t: 'pct' }, { h: 'Rendimento', t: 'num' }, { h: 'Vendidos (total)', t: 'num', w: 15 }],
+      rows: db.products.map((p) => { const c = productCost(p); return [p.name, p.category, p.active ? 'Sim' : 'Não', p.price, round(c, 4), round(marginPct(p.price, c), 1), p.yield,
+        sum(db.sales, (s) => sum(s.items.filter((i) => i.productId === p.id), (i) => i.qty))]; }) },
+    { name: 'Ficha técnica', cols: [{ h: 'Produto', w: 30 }, { h: 'Insumo', w: 30 }, { h: 'Qtd. na receita', t: 'num', w: 15 }, { h: 'Unidade', w: 9 }, { h: 'Custo na receita', t: 'money', w: 16 }, { h: 'Rendimento', t: 'num' }],
+      rows: db.products.flatMap((p) => p.recipe.map((r) => { const i = ing(r.ingredientId); return [p.name, i ? i.name : '(insumo removido)', r.qty, i ? i.unit : '', i ? round(i.cost * r.qty, 4) : '', p.yield]; })) },
+    { name: 'Insumos', cols: [{ h: 'Insumo', w: 30 }, { h: 'Unidade', w: 9 }, { h: 'Custo por unidade', t: 'money', w: 16 }, { h: 'Estoque atual', t: 'num' }, { h: 'Estoque mínimo', t: 'num', w: 15 },
+      { h: 'Abaixo do mínimo', w: 16 }, { h: 'Valor em estoque', t: 'money', w: 16 }, { h: 'Fornecedor', w: 22 }],
+      rows: db.ingredients.map((i) => [i.name, i.unit, i.cost, i.stock, i.minStock, i.stock < i.minStock ? 'Sim' : 'Não', round(Math.max(0, i.stock) * i.cost), i.supplier]) },
+    { name: 'Eventos', cols: [{ h: 'Data', w: 12 }, { h: 'Hora', w: 8 }, { h: 'Evento', w: 30 }, { h: 'Cliente', w: 20 }, { h: 'Produtos', w: 40 }, { h: 'Valor', t: 'money' },
+      { h: 'Sinal pago', t: 'money' }, { h: 'A receber', t: 'money' }, { h: 'Status', w: 12 }, { h: 'Lançado em vendas', w: 17 }, { h: 'Observações', w: 30 }],
+      rows: [...db.events].sort(byDateTime).map((e) => [fmtDate(e.date), e.time, e.name, e.client,
+        e.items.map((i) => { const p = prod(i.productId); return `${num(i.qty)}x ${p ? p.name : '?'}`; }).join(' | '),
+        e.value, e.deposit, round(e.value - e.deposit), STATUS[e.status].label, e.saleId ? 'Sim' : 'Não', e.notes]) },
+    { name: 'Despesas', cols: [{ h: 'Mês', w: 16 }, { h: 'Descrição', w: 30 }, { h: 'Valor', t: 'money' }],
+      rows: [...db.expenses].sort((a, b) => b.month.localeCompare(a.month)).map((e) => [monthLabel(e.month), e.desc, e.value]) },
+  ];
+  // Aba oculta com TODOS os dados em JSON (em pedaços, pois cada célula aceita até 32.767 caracteres).
+  // É ela que permite importar a planilha de volta no app sem perder nada (fotos, fichas técnicas, IDs).
+  const json = JSON.stringify({ app: 'Lima Gourmet', exportedAt: new Date().toISOString(), ...db });
+  const chunks = [];
+  for (let i = 0; i < json.length; i += 30000) chunks.push([json.slice(i, i + 30000)]);
+  sheets.push({ name: XLSX_DATA_SHEET, hidden: true, cols: [{ h: 'Dados do app Lima Gourmet (não editar)', w: 60 }], rows: chunks });
+  return buildXlsx(sheets);
+}
+const XLSX_DATA_SHEET = '_dados';
+const xlsxFileName = () => `lima-gourmet-completo-${stamp()}.xlsx`;
+
+function exportAllXlsx() {
+  const blob = buildAllXlsx();
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: xlsxFileName() });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('Planilha com todos os dados exportada!', 'ok');
+}
+
+/** Compartilha a planilha pelo menu do celular (WhatsApp, e-mail, Drive…). */
+async function shareAllXlsx() {
+  const file = new File([buildAllXlsx()], xlsxFileName(), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Lima Gourmet — dados completos' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Não foi possível compartilhar.', 'error'); }
+  } else {
+    exportAllXlsx();
+    toast('Este navegador não compartilha arquivos: a planilha foi baixada para você enviar.', 'error');
+  }
+}
+
+/* ---------- Importar a planilha (.xlsx) de volta ----------
+   Lê o ZIP (com ou sem compressão — o Excel recomprime ao salvar),
+   encontra a aba oculta "_dados" e restaura todos os dados. */
+async function unzip(buf) {
+  const v = new DataView(buf), out = {};
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054B50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('não é um arquivo .xlsx');
+  const count = v.getUint16(eocd + 10, true);
+  let p = v.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (v.getUint32(p, true) !== 0x02014B50) throw new Error('zip inválido');
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true);
+    const nlen = v.getUint16(p + 28, true), elen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true);
+    const local = v.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nlen));
+    out[name] = { method, local, csize };
+    p += 46 + nlen + elen + clen;
+  }
+  const read = async (name) => {
+    const e = out[name];
+    if (!e) return null;
+    const start = e.local + 30 + v.getUint16(e.local + 26, true) + v.getUint16(e.local + 28, true);
+    const raw = new Uint8Array(buf, start, e.csize);
+    if (e.method === 0) return dec.decode(raw);
+    if (e.method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('compressão não suportada');
+    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return dec.decode(await new Response(stream).arrayBuffer());
+  };
+  return { names: Object.keys(out), read };
+}
+const xmlDoc = (s) => new DOMParser().parseFromString(s, 'application/xml');
+const tags = (el, t) => [...el.getElementsByTagNameNS('*', t)];
+
+async function readXlsxData(file) {
+  const zip = await unzip(await file.arrayBuffer());
+  const wb = xmlDoc(await zip.read('xl/workbook.xml') || '');
+  const sheet = tags(wb, 'sheet').find((s) => s.getAttribute('name') === XLSX_DATA_SHEET);
+  if (!sheet) throw new Error('sem aba _dados');
+  // descobre o arquivo da aba pelo relacionamento (r:id)
+  const rid = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sheet.getAttribute('r:id');
+  const rels = xmlDoc(await zip.read('xl/_rels/workbook.xml.rels') || '');
+  let target = tags(rels, 'Relationship').find((r) => r.getAttribute('Id') === rid)?.getAttribute('Target') || '';
+  target = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+  // textos compartilhados (o Excel move os textos para sharedStrings.xml ao salvar)
+  const ssXml = await zip.read('xl/sharedStrings.xml');
+  const shared = ssXml ? tags(xmlDoc(ssXml), 'si').map((si) => tags(si, 't').map((t) => t.textContent).join('')) : [];
+  const ws = xmlDoc(await zip.read(target) || '');
+  const parts = tags(ws, 'row')
+    .map((row) => ({ r: +row.getAttribute('r'), c: tags(row, 'c').find((c) => /^A\d+$/.test(c.getAttribute('r') || 'A')) }))
+    .filter((x) => x.c && x.r > 1)
+    .sort((a, b) => a.r - b.r)
+    .map(({ c }) => {
+      const t = c.getAttribute('t');
+      if (t === 's') return shared[+tags(c, 'v')[0]?.textContent] ?? '';
+      if (t === 'inlineStr') return tags(c, 't').map((x) => x.textContent).join('');
+      return tags(c, 'v')[0]?.textContent ?? '';
+    });
+  return JSON.parse(parts.join(''));
+}
+
+async function importXlsx(file) {
+  let data;
+  try {
+    data = await readXlsxData(file);
+  } catch (err) {
+    console.error(err);
+    return toast('Planilha inválida. Use uma planilha gerada pelo botão "Exportar tudo" do Lima Gourmet.', 'error');
+  }
+  await restoreData(data);
 }
 
 /* ---------- Roteador (hash) ---------- */

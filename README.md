@@ -18,12 +18,20 @@ App web (PWA) para a gestão da loja de sobremesas **Lima Gourmet**: vendas do d
 | **Insumos** | Nome, unidade (kg, g, L, ml, un), custo por unidade, estoque atual e mínimo, fornecedor. Botões **Entrada de compra** e **Ajuste de estoque**. Fundo vermelho-claro quando abaixo do mínimo. |
 | **Eventos** | Calendário e lista de encomendas: cliente, data/hora, produtos, valor, sinal, status (pendente, confirmado, entregue). Datas comemorativas destacadas com lembrete. Ao marcar como entregue, oferece lançar o pedido como venda. |
 | **Mês** | Fechamento por mês/ano: faturamento, custo dos insumos, despesas extras, lucro líquido; vendas por produto, por forma de pagamento e por semana. Exporta **PDF** (impressão) e **CSV**. |
-| **⚙️ Configurações** (engrenagem no topo) | Backup **JSON** (exportar/importar), CSV de vendas, produtos, insumos e eventos, carregar/limpar dados de exemplo, apagar tudo. |
+| **⚙️ Configurações** (engrenagem no topo) | **Exportar tudo (Excel)**, **Compartilhar planilha** e **Importar planilha**; backup **JSON**; CSVs separados; carregar/limpar dados de exemplo; apagar tudo. |
 
 ### Como o custo é calculado
 Na ficha técnica você informa os insumos da **receita inteira** e o **rendimento** (quantas unidades ela rende).
 Exemplo: uma receita de brigadeiro custa R$ 36,00 e rende 30 unidades → **custo por unidade = R$ 1,20**.
 Ao vender 10 brigadeiros, o app tira do estoque 10/30 da receita.
+
+### Exportar, compartilhar e importar a planilha
+Em ⚙️ → **Exportar todos os dados**:
+- **Exportar tudo (Excel)** baixa um `.xlsx` com uma aba para cada assunto: *Resumo mensal, Vendas, Produtos, Ficha técnica, Insumos, Eventos e Despesas*. Os valores em R$ já vêm formatados, prontos para somar e filtrar.
+- **Compartilhar planilha** abre o menu do celular (WhatsApp, e-mail, Drive…) com o arquivo anexado. Se o navegador não suportar, o arquivo é baixado.
+- **Importar planilha** carrega no app uma planilha exportada por ele, com **todos** os dados (fotos e fichas técnicas inclusive). Serve para passar os dados para outro celular ou receber os dados de outra pessoa.
+
+> A planilha tem uma aba oculta chamada `_dados`, que é a cópia exata usada na importação. Editar as abas visíveis no Excel **não** muda o que é importado. A importação **substitui** os dados do aparelho que recebe, e o app sempre pede confirmação antes.
 
 ### Dados de exemplo
 No primeiro uso o app já vem com produtos, insumos, vendas e eventos de exemplo para testar.
