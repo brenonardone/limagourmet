@@ -1,0 +1,73 @@
+# 🧁 Lima Gourmet
+
+App web (PWA) para a gestão da loja de sobremesas **Lima Gourmet**: vendas do dia, catálogo com ficha técnica e margem, matéria-prima com estoque, eventos/encomendas e fechamento do mês.
+
+- 100% HTML + CSS + JavaScript puro — sem backend, sem dependências.
+- Os dados ficam salvos **no próprio celular** (localStorage).
+- Funciona **offline** e pode ser **instalado na tela inicial**.
+- Publicado automaticamente no **GitHub Pages** a cada push na `main`.
+
+## Funcionalidades
+
+| Aba | O que faz |
+|---|---|
+| **Início** | Vendas de hoje e do mês, lucro estimado, ticket médio, gráfico dos últimos 7 dias, top 5 produtos e alertas (estoque baixo, eventos dos próximos 7 dias, datas comemorativas). |
+| **Vendas** | Lançamento em **2 toques**: toque no produto → **Finalizar** (Pix já vem marcado). Dá para ajustar a quantidade, trocar a forma de pagamento e informar o cliente. Lista do dia com editar/excluir. **Baixa automática do estoque** pela ficha técnica (e devolução ao excluir). |
+| **Catálogo** | Produtos com foto, categoria, preço, custo e margem. Busca, filtro por categoria e ativar/desativar. Botão **Novo produto**. |
+| **Produto** | Nome, categoria, foto, preço, rendimento e **ficha técnica** (insumos + quantidades). Custo e margem calculados na hora. |
+| **Insumos** | Nome, unidade (kg, g, L, ml, un), custo por unidade, estoque atual e mínimo, fornecedor. Botões **Entrada de compra** e **Ajuste de estoque**. Fundo vermelho-claro quando abaixo do mínimo. |
+| **Eventos** | Calendário e lista de encomendas: cliente, data/hora, produtos, valor, sinal, status (pendente, confirmado, entregue). Datas comemorativas destacadas com lembrete. Ao marcar como entregue, oferece lançar o pedido como venda. |
+| **Mês** | Fechamento por mês/ano: faturamento, custo dos insumos, despesas extras, lucro líquido; vendas por produto, por forma de pagamento e por semana. Exporta **PDF** (impressão) e **CSV**. |
+| **⚙️ Configurações** (engrenagem no topo) | Backup **JSON** (exportar/importar), CSV de vendas, produtos, insumos e eventos, carregar/limpar dados de exemplo, apagar tudo. |
+
+### Como o custo é calculado
+Na ficha técnica você informa os insumos da **receita inteira** e o **rendimento** (quantas unidades ela rende).
+Exemplo: uma receita de brigadeiro custa R$ 36,00 e rende 30 unidades → **custo por unidade = R$ 1,20**.
+Ao vender 10 brigadeiros, o app tira do estoque 10/30 da receita.
+
+### Dados de exemplo
+No primeiro uso o app já vem com produtos, insumos, vendas e eventos de exemplo para testar.
+Para começar de verdade: **Início → Limpar** (ou ⚙️ → *Limpar dados de exemplo*). Só os exemplos são removidos; o que você cadastrou fica.
+
+> ⚠️ **Faça backup!** Os dados ficam só no aparelho. Se limpar os dados do navegador ou trocar de celular, eles se perdem. Use ⚙️ → **Exportar backup (JSON)** toda semana e guarde no Google Drive/WhatsApp. Para levar a outro celular, use **Importar backup**.
+
+## Publicar no GitHub Pages
+
+1. Envie os arquivos para a branch **`main`** do repositório no GitHub.
+2. No GitHub, abra o repositório → **Settings** → **Pages**.
+3. Em **Build and deployment** → **Source**, escolha **GitHub Actions**.
+4. Pronto. A cada push na `main`, o workflow `.github/workflows/deploy.yml` publica o site.
+   Acompanhe na aba **Actions**. Se o primeiro deploy rodou antes do passo 3, clique em *Deploy no GitHub Pages* → **Run workflow**.
+5. O endereço será: `https://<seu-usuario>.github.io/<nome-do-repositorio>/`
+
+> Ao publicar uma versão nova, aumente `CACHE_VERSION` em `sw.js` (ex.: `lima-gourmet-v2`) para que os celulares baixem a atualização. Ela aparece na segunda vez que o app é aberto.
+
+## Instalar no celular
+
+**Android (Chrome):** abra o endereço do site → menu **⋮** → **Instalar app** (ou *Adicionar à tela inicial*). Também dá para usar o botão em ⚙️ → *Instalar Lima Gourmet*.
+
+**iPhone (Safari):** abra o endereço no **Safari** → botão **Compartilhar** (quadrado com seta ⬆️) → **Adicionar à Tela de Início** → *Adicionar*.
+
+Depois de instalado, o app abre em tela cheia e funciona sem internet.
+
+## Rodar no computador (teste local)
+
+O service worker exige um servidor (não funciona abrindo o arquivo direto). Na pasta do projeto:
+
+```bash
+python3 -m http.server 8080
+```
+
+Abra http://localhost:8080 no navegador.
+
+## Estrutura
+
+```
+index.html              Estrutura da página
+style.css               Visual (mobile-first, paleta dourado/creme/chocolate, impressão)
+app.js                  Toda a lógica, comentada por seções
+manifest.json           Configuração do PWA (nome, ícones, cores)
+sw.js                   Service worker (cache para uso offline)
+icons/                  Ícones do app (SVG original + PNGs)
+.github/workflows/deploy.yml   Deploy automático no GitHub Pages
+```

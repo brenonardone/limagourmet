@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lima Gourmet</title>
+  <meta name="description" content="Gestão da loja de sobremesas Lima Gourmet: vendas, catálogo, estoque, eventos e fechamento do mês.">
+  <meta name="theme-color" content="#C9A24B">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lima Gourmet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="topbar">
+    <a class="brand" href="#dashboard" aria-label="Lima Gourmet - início">
+      <img src="icons/icon-192.png" alt="" width="34" height="34">
+      <span>
+        <strong>Lima Gourmet</strong>
+        <small id="pageTitle">Início</small>
+      </span>
+    </a>
+    <a class="icon-btn" href="#config" aria-label="Configurações e backup" id="btnConfig"></a>
+  </header>
+
+  <!-- Conteúdo da aba atual (renderizado pelo app.js) -->
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <!-- Navegação inferior fixa -->
+  <nav class="bottomnav" id="bottomnav" aria-label="Navegação principal"></nav>
+
+  <!-- Modal (folha inferior) genérico -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-action="closeModal"></div>
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-handle"></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Diálogo de confirmação -->
+  <div class="modal confirm" id="confirm" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="confirm-box" role="alertdialog" aria-modal="true">
+      <p id="confirmMsg"></p>
+      <div class="row gap">
+        <button class="btn btn-outline" id="confirmNo">Cancelar</button>
+        <button class="btn" id="confirmYes">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avisos rápidos -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>Ative o JavaScript para usar o Lima Gourmet.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
