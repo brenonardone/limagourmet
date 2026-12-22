@@ -79,7 +79,7 @@ function relDays(date) {
    2. BANCO DE DADOS LOCAL E REGRAS DE NEGÓCIO
    ===================================================================== */
 const STORAGE_KEY = 'limagourmet:v1';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 
 const PAYMENTS = ['Pix', 'Dinheiro', 'Cartão'];
 const UNITS = ['kg', 'g', 'L', 'ml', 'un'];

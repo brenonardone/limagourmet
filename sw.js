@@ -4,7 +4,7 @@
    Estratégia: responde do cache (rápido/offline) e atualiza em segundo
    plano pela rede. Ao publicar uma nova versão, aumente CACHE_VERSION.
    ===================================================================== */
-const CACHE_VERSION = 'lima-gourmet-v4';
+const CACHE_VERSION = 'lima-gourmet-v5';
 const APP_SHELL = [
   './',
   './index.html',
