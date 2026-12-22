@@ -72,10 +72,21 @@ Abra http://localhost:8080 no navegador.
 
 ```
 index.html              Estrutura da página
-style.css               Visual (mobile-first, paleta dourado/creme/chocolate, impressão)
+style.css               Design system (tokens no topo) + componentes + telas + impressão
 app.js                  Toda a lógica, comentada por seções
 manifest.json           Configuração do PWA (nome, ícones, cores)
 sw.js                   Service worker (cache para uso offline)
 icons/                  Ícones do app (SVG original + PNGs)
+fonts/                  Fraunces (títulos) e Inter (interface), licença SIL OFL
 .github/workflows/deploy.yml   Deploy automático no GitHub Pages
 ```
+
+## Design
+
+- **Tokens centralizados** no início de `style.css` (`:root`): cores da marca (dourado, creme, chocolate), neutros, cores de estado (sucesso, alerta, erro, informação), tipografia, espaçamentos, raios, sombras, alturas e larguras. Os componentes usam só esses tokens.
+- **Tipografia:** Fraunces nos títulos de página e Inter no restante, com números tabulares nos valores. As fontes vão junto com o app, então funcionam offline.
+- **Tamanhos de tela:**
+  - Celular: menu inferior, botão flutuante e barra de "Finalizar" fixa nas vendas.
+  - Tablet (a partir de 720px): mais colunas e janelas centralizadas.
+  - Computador (a partir de 1024px): menu lateral, tabelas com colunas e carrinho fixo à direita.
+- **Ícones** em traço fino (SVG desenhado no próprio `app.js`), sem emojis.

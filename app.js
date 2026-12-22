@@ -79,7 +79,7 @@ function relDays(date) {
    2. BANCO DE DADOS LOCAL E REGRAS DE NEGÓCIO
    ===================================================================== */
 const STORAGE_KEY = 'limagourmet:v1';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 const PAYMENTS = ['Pix', 'Dinheiro', 'Cartão'];
 const UNITS = ['kg', 'g', 'L', 'ml', 'un'];
@@ -239,18 +239,6 @@ const eventValueSuggest = (items) => sum(items, (i) => { const p = prod(i.produc
 const knownClients = () => [...new Set([...db.sales.map((s) => s.client), ...db.events.map((e) => e.client)]
   .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-function catEmoji(c = '') {
-  c = c.toLowerCase();
-  if (c.includes('copo')) return '🍨';
-  if (c.includes('pote')) return '🥄';
-  if (c.includes('bolo')) return '🎂';
-  if (c.includes('torta')) return '🥧';
-  if (c.includes('brigadeiro') || c.includes('doce')) return '🍫';
-  if (c.includes('pudim')) return '🍮';
-  if (c.includes('cupcake')) return '🧁';
-  return '🍰';
-}
-const thumbHtml = (p) => `<div class="thumb">${p.photo ? `<img src="${p.photo}" alt="">` : catEmoji(p.category)}</div>`;
 
 /* =====================================================================
    3. DATAS COMEMORATIVAS (com lembrete para planejar encomendas)
@@ -401,39 +389,66 @@ const hasSeed = () => ['ingredients', 'products', 'sales', 'events', 'expenses']
 
 /* =====================================================================
    5. COMPONENTES DE INTERFACE
+   Todos os componentes usam as classes do design system (style.css).
+   Nenhum emoji é usado como ícone: os ícones são SVG de traço fino.
    ===================================================================== */
-const svg = (d, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const svg = (d, size = 20) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
-  home: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
-  cart: svg('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6"/>'),
-  book: svg('<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/><path d="M8 8h6"/>'),
-  box: svg('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'),
-  calendar: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-  chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  home: svg('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>', 22),
+  cart: svg('<path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>', 22),
+  book: svg('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6"/>', 22),
+  box: svg('<path d="M20.5 7.5 12 3 3.5 7.5 12 12z"/><path d="M3.5 7.5v9L12 21l8.5-4.5v-9"/><path d="M12 12v9"/>', 22),
+  calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 22),
+  chart: svg('<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>', 22),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 22),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
-  edit: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 20),
-  trash: svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>', 20),
-  search: svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 20),
-  x: svg('<path d="M18 6L6 18M6 6l12 12"/>'),
-  left: svg('<path d="M15 18l-6-6 6-6"/>'),
-  right: svg('<path d="M9 18l6-6-6-6"/>'),
-  download: svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', 20),
-  upload: svg('<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>', 20),
-  print: svg('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>', 20),
+  minus: svg('<path d="M5 12h14"/>'),
+  edit: svg('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 8l3 3"/>', 18),
+  trash: svg('<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/>', 18),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 18),
+  x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  left: svg('<path d="m15 18-6-6 6-6"/>'),
+  right: svg('<path d="m9 18 6-6-6-6"/>'),
+  chevron: svg('<path d="m9 18 6-6-6-6"/>', 16),
+  back: svg('<path d="M19 12H5M11 18l-6-6 6-6"/>', 18),
+  download: svg('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>', 18),
+  upload: svg('<path d="M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4h14"/>', 18),
+  print: svg('<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/>', 18),
+  share: svg('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>', 18),
+  camera: svg('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>', 18),
+  alert: svg('<path d="M12 9v4M12 16.5v.01"/><path d="M10.3 4.2 3 17a2 2 0 0 0 1.7 3h14.6A2 2 0 0 0 21 17L13.7 4.2a2 2 0 0 0-3.4 0z"/>', 18),
+  check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 18),
+  info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', 18),
+  clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 18),
+  star: svg('<path d="M12 3.5 14.6 9l5.9.6-4.4 4 1.3 5.9L12 16.6l-5.4 2.9 1.3-5.9-4.4-4L9.4 9z"/>', 18),
+  sheet: svg('<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h7M12 12.5V19"/>', 18),
+  phone: svg('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/>', 18),
+  database: svg('<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>', 18),
+  empty: svg('<path d="M3.5 13.5 6 6h12l2.5 7.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M3.5 13.5h5l1 2h5l1-2h5"/>', 22),
 };
 
-// --- Toast ---
+// --- Miniatura do produto: foto ou monograma (iniciais) em tom da paleta ---
+const STOPWORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'com', 'no', 'na', 'em']);
+function initials(name = '') {
+  const w = name.replace(/\(.*?\)/g, '').split(/\s+/).filter((x) => x && !STOPWORDS.has(x.toLowerCase()));
+  return ((w[0]?.[0] || '') + (w[1]?.[0] || '')).toUpperCase() || '·';
+}
+function toneFor(s = '') { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 't' + (h % 4 + 1); }
+function thumbHtml(p, size = '') {
+  return `<span class="thumb ${size} ${p.photo ? 'has-photo' : toneFor(p.category || p.name)}">${p.photo ? `<img src="${p.photo}" alt="">` : `<span>${esc(initials(p.name))}</span>`}</span>`;
+}
+
+// --- Toast (aviso rápido) ---
 let toastTimer;
 function toast(msg, type = '') {
   const t = $('#toast');
-  t.textContent = msg;
-  t.className = `toast show ${type}`;
+  t.innerHTML = `${type === 'error' ? ICON.alert : type === 'ok' ? ICON.check : ICON.info}<span>${esc(msg)}</span>`;
+  t.className = `toast is-visible ${type ? 'is-' + type : ''}`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.className = 'toast'; }, type === 'error' ? 4200 : 2800);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, type === 'error' ? 4500 : 2800);
 }
 
-// --- Modal (folha inferior) ---
+// --- Modal: folha inferior no celular, diálogo centralizado no computador ---
 function openModal(html) {
   $('#modalBody').innerHTML = html;
   const m = $('#modal');
@@ -449,7 +464,7 @@ function closeModal() {
   document.body.classList.remove('modal-open');
   $('#modalBody').innerHTML = '';
 }
-const modalHead = (title) => `<div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" type="button" data-action="closeModal" aria-label="Fechar">${ICON.x}</button></div>`;
+const modalHead = (title, sub = '') => `<header class="sheet-head"><div><h2>${esc(title)}</h2>${sub ? `<p>${sub}</p>` : ''}</div><button class="icon-btn" type="button" data-action="closeModal" aria-label="Fechar">${ICON.x}</button></header>`;
 
 // --- Confirmação (retorna Promise<boolean>) ---
 function confirmDialog(msg, { ok = 'Confirmar', danger = false } = {}) {
@@ -458,12 +473,22 @@ function confirmDialog(msg, { ok = 'Confirmar', danger = false } = {}) {
     $('#confirmMsg').textContent = msg;
     const yes = $('#confirmYes'), no = $('#confirmNo');
     yes.textContent = ok;
-    yes.className = danger ? 'btn btn-danger' : 'btn';
+    yes.className = danger ? 'btn btn-danger-solid' : 'btn btn-primary';
     box.classList.add('open');
+    setTimeout(() => yes.focus(), 50);
     const done = (v) => { box.classList.remove('open'); yes.onclick = no.onclick = null; resolve(v); };
     yes.onclick = () => done(true);
     no.onclick = () => done(false);
   });
+}
+
+/** Mostra estado "carregando" num botão enquanto executa uma tarefa. */
+async function withBusy(el, label, fn) {
+  if (el?.disabled) return;
+  const old = el?.innerHTML;
+  if (el) { el.disabled = true; el.classList.add('is-busy'); el.innerHTML = `<span class="spinner" aria-hidden="true"></span>${label}`; }
+  await new Promise((r) => setTimeout(r, 40)); // deixa a interface atualizar antes do trabalho pesado
+  try { await fn(); } finally { if (el) { el.disabled = false; el.classList.remove('is-busy'); el.innerHTML = old; } }
 }
 
 /** Marca campo inválido, foca e avisa. */
@@ -505,42 +530,54 @@ function resizeImage(file, max = 480) {
   });
 }
 
-/** Gráfico de barras SVG simples (sem bibliotecas — funciona offline). */
+// --- Blocos de layout reutilizáveis ---
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function pageHead(title, sub = '', actionsHtml = '', back = '') {
+  return `<header class="page-head">
+    ${back ? `<a class="back-link" href="${back}">${ICON.back}<span>Voltar</span></a>` : ''}
+    <div class="page-head-row"><div class="page-head-text"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>
+    ${actionsHtml ? `<div class="page-actions">${actionsHtml}</div>` : ''}</div></header>`;
+}
+const panelHead = (title, meta = '') => `<header class="panel-head"><h2>${title}</h2>${meta ? `<span class="panel-meta">${meta}</span>` : ''}</header>`;
+function emptyState(icon, title, text = '', action = '') {
+  return `<div class="empty"><span class="empty-icon">${icon}</span><p class="empty-title">${title}</p>${text ? `<p class="empty-text">${text}</p>` : ''}${action}</div>`;
+}
+function searchBox(id, placeholder, value, handler) {
+  return `<label class="search">${ICON.search}<input type="search" id="${id}" placeholder="${placeholder}" value="${esc(value)}" data-input="${handler}" autocomplete="off" aria-label="${placeholder}"></label>`;
+}
+/** Abas de filtro (sublinhado). items: [{v, label, count}] */
+function tabs(items, active, action, key) {
+  return `<div class="tabs" role="tablist">${items.map((i) => `<button class="tab ${i.v === active ? 'is-active' : ''}" role="tab" aria-selected="${i.v === active}" data-action="${action}" data-${key}="${esc(i.v)}">${esc(i.label)}${i.count != null ? `<span class="tab-count">${i.count}</span>` : ''}</button>`).join('')}</div>`;
+}
+const tag = (text, tone = '') => `<span class="tag ${tone ? 'tone-' + tone : ''}">${text}</span>`;
+const stat = (label, value, meta = '', tone = '') => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value num ${tone}">${value}</span>${meta ? `<span class="stat-meta">${meta}</span>` : ''}</div>`;
+const alertRow = (tone, icon, title, meta, href) => `<a class="row-link" href="${href}"><span class="ico-badge tone-${tone}">${icon}</span><span class="row-text"><span class="row-title">${title}</span><span class="row-meta">${meta}</span></span>${ICON.chevron}</a>`;
+
+/** Gráfico de barras em HTML/CSS (sem bibliotecas, funciona offline).
+    O texto não encolhe com a tela, ao contrário de um SVG escalado. */
 function barChart(series, highlight) {
-  const W = 340, H = 180, pt = 22, pb = 36, pl = 4;
   const max = Math.max(...series.map((s) => s.v), 1);
-  const bw = (W - pl * 2) / series.length;
-  const bars = series.map((s, i) => {
-    const h = Math.max(s.v ? 3 : 0, (H - pb - pt) * s.v / max);
-    const x = pl + i * bw + bw * 0.14, w = bw * 0.72, cx = x + w / 2, y = H - pb - h;
-    const d = parseYmd(s.d);
-    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" class="bar${s.d === highlight ? ' today' : ''}"><title>${fmtDate(s.d)}: ${money(s.v)}</title></rect>
-      <text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" class="bv">${s.v ? shortMoney(s.v) : ''}</text>
-      <text x="${cx.toFixed(1)}" y="${H - 19}" class="bl">${WD[d.getDay()]}</text>
-      <text x="${cx.toFixed(1)}" y="${H - 6}" class="bl2">${pad(d.getDate())}/${pad(d.getMonth() + 1)}</text>`;
-  }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Vendas dos últimos 7 dias">
-    <line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" class="base"/>${bars}</svg>`;
+  return `<div class="bars" role="img" aria-label="Vendas dos últimos 7 dias">${series.map((s) => {
+    const d = parseYmd(s.d), isHi = s.d === highlight;
+    return `<div class="bar-col ${isHi ? 'is-today' : ''}" title="${fmtDate(s.d)}: ${money(s.v)}">
+      <span class="bar-val num">${s.v ? shortMoney(s.v) : ''}</span>
+      <span class="bar-track"><span class="bar" style="height:${Math.max(s.v ? 2 : 0, s.v / max * 100).toFixed(1)}%"></span></span>
+      <span class="bar-day">${isHi ? 'Hoje' : WD[d.getDay()]}</span>
+      <span class="bar-date num">${pad(d.getDate())}/${pad(d.getMonth() + 1)}</span>
+    </div>`;
+  }).join('')}</div>`;
 }
-
-/** Barras horizontais (ranking). */
-function hbars(rows, valueFn, labelFn) {
-  const max = Math.max(...rows.map(valueFn), 1);
-  return rows.map((r) => `<div class="hbar"><div class="top"><span>${esc(r.name)}</span><span class="nowrap">${labelFn(r)}</span></div>
-    <div class="track"><div class="fill" style="width:${(valueFn(r) / max * 100).toFixed(1)}%"></div></div></div>`).join('');
-}
-
-const emptyState = (emo, text) => `<div class="empty"><span class="emo">${emo}</span>${text}</div>`;
+/** Linha com barra de proporção (usada em rankings e semanas). */
+const meterBar = (v, max) => `<span class="meter"><i style="width:${(max ? v / max * 100 : 0).toFixed(1)}%"></i></span>`;
 
 /* =====================================================================
    6. TELAS
    ===================================================================== */
 
-/* ---------- 6.1 Dashboard ---------- */
+/* ---------- 6.1 Início (visão geral) ---------- */
 function viewDashboard() {
   const t = today(), m = thisMonth();
-  const dayTotal = sum(salesOn(t), (s) => s.total);
-  const dayCount = salesOn(t).length;
+  const daySales = salesOn(t), dayTotal = sum(daySales, (s) => s.total);
   const ms = monthSummary(m);
   const series = [...Array(7)].map((_, i) => { const d = addDays(t, i - 6); return { d, v: sum(salesOn(d), (s) => s.total) }; });
   const top = productTotals(ms.sales).slice(0, 5);
@@ -550,35 +587,51 @@ function viewDashboard() {
   const next = pending.filter((e) => e.date >= t && e.date <= addDays(t, 7)).sort(byDateTime);
   const hols = holidaysBetween(t, addDays(t, HOLIDAY_REMINDER_DAYS));
   const d = new Date();
+  const greet = d.getHours() < 12 ? 'Bom dia' : d.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
 
-  const alerts = [
-    ...low.map((i) => `<a class="alert red" href="#insumos"><span class="emo">⚠️</span><span><b>${esc(i.name)}</b> abaixo do mínimo<br><small>Estoque ${num(i.stock)} ${i.unit} · mínimo ${num(i.minStock)} ${i.unit}</small></span></a>`),
-    ...overdue.map((e) => `<a class="alert red" href="#eventos"><span class="emo">⏰</span><span><b>${esc(e.name)}</b> — ${fmtDate(e.date)} (${relDays(e.date)})<br><small>Ainda não marcado como entregue</small></span></a>`),
-    ...next.map((e) => `<a class="alert blue" href="#eventos"><span class="emo">📅</span><span><b>${esc(e.name)}</b> ${e.client ? '· ' + esc(e.client) : ''}<br><small>${fmtDate(e.date)} ${e.time ? 'às ' + e.time : ''} (${relDays(e.date)}) · ${STATUS[e.status].label} · ${money(e.value)}</small></span></a>`),
-    ...hols.map((h) => `<a class="alert gold" href="#eventos"><span class="emo">${h.emo}</span><span><b>${h.name}</b> — ${fmtDate(h.date)} (${relDays(h.date)})<br><small>${h.tip}</small></span></a>`),
-  ];
+  const groups = [
+    ['Estoque', low.map((i) => alertRow('danger', ICON.alert, `${esc(i.name)} abaixo do mínimo`, `Estoque ${num(i.stock)} ${i.unit} · mínimo ${num(i.minStock)} ${i.unit}`, '#insumos'))],
+    ['Agenda', [
+      ...overdue.map((e) => alertRow('danger', ICON.clock, esc(e.name), `${fmtDate(e.date)} · ${relDays(e.date)} · ainda não entregue`, '#eventos')),
+      ...next.map((e) => alertRow('info', ICON.calendar, `${esc(e.name)}${e.client ? ` <span class="muted">· ${esc(e.client)}</span>` : ''}`,
+        `${fmtDate(e.date)}${e.time ? ' às ' + e.time : ''} · ${relDays(e.date)} · ${STATUS[e.status].label} · ${money(e.value)}`, '#eventos')),
+    ]],
+    ['Datas comemorativas', hols.map((h) => alertRow('brand', ICON.star, `${h.name} <span class="muted">· ${fmtDate(h.date)}, ${relDays(h.date)}</span>`, h.tip, '#eventos'))],
+  ].filter(([, rows]) => rows.length);
+  const alertCount = sum(groups, ([, r]) => r.length);
+  const topMax = top[0]?.qty || 1;
 
   return `
-    ${hasSeed() ? `<div class="banner"><span>🧁 Você está vendo <b>dados de exemplo</b>.</span><button class="btn btn-sm btn-outline" data-action="clearSeed">Limpar</button></div>` : ''}
-    <p class="muted" style="margin:0 0 10px">Olá! Hoje é ${WD_LONG[d.getDay()]}, ${fmtDate(t)}.</p>
-    <div class="kpis">
-      <div class="kpi"><div class="label">Vendas de hoje</div><div class="value">${money(dayTotal)}</div><div class="sub">${dayCount} venda(s)</div></div>
-      <div class="kpi"><div class="label">Vendas do mês</div><div class="value">${money(ms.revenue)}</div><div class="sub">${ms.count} venda(s)</div></div>
-      <div class="kpi ${ms.profit >= 0 ? 'good' : 'bad'}"><div class="label">Lucro estimado</div><div class="value">${money(ms.profit)}</div><div class="sub">já descontadas despesas</div></div>
-      <div class="kpi"><div class="label">Ticket médio</div><div class="value">${money(ms.ticket)}</div><div class="sub">${MONTHS[d.getMonth()]}</div></div>
-    </div>
-    <a class="btn btn-block btn-lg" href="#vendas" style="margin-bottom:12px">${ICON.cart} Nova venda</a>
-    <div class="card">
-      <div class="card-title"><h2>Vendas — últimos 7 dias</h2><small>${money(sum(series, (s) => s.v))}</small></div>
-      ${barChart(series, t)}
-    </div>
-    <div class="card">
-      <div class="card-title"><h2>Top 5 do mês</h2><small>por quantidade</small></div>
-      ${top.length ? hbars(top, (r) => r.qty, (r) => `${num(r.qty)} un · ${money(r.revenue)}`) : emptyState('📊', 'Nenhuma venda neste mês ainda.')}
-    </div>
-    <div class="card">
-      <div class="card-title"><h2>Alertas e lembretes</h2></div>
-      ${alerts.length ? alerts.join('') : emptyState('✅', 'Tudo em dia! Nenhum alerta.')}
+    ${pageHead(greet, `${WD_LONG[d.getDay()][0].toUpperCase() + WD_LONG[d.getDay()].slice(1)}, ${d.getDate()} de ${MONTHS[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`,
+      `<a class="btn btn-primary" href="#vendas">${ICON.plus}<span>Nova venda</span></a>`)}
+    ${hasSeed() ? `<div class="notice">${ICON.info}<p>Você está vendo <b>dados de exemplo</b>. Remova-os quando começar a usar de verdade.</p><button class="btn btn-sm btn-secondary" data-action="clearSeed">Remover exemplos</button></div>` : ''}
+    <section class="stats" aria-label="Indicadores">
+      ${stat('Vendas hoje', money(dayTotal), plural(daySales.length, 'venda', 'vendas'))}
+      ${stat('Vendas no mês', money(ms.revenue), plural(ms.count, 'venda', 'vendas'))}
+      ${stat('Lucro estimado', money(ms.profit), 'já descontadas as despesas', ms.profit < 0 ? 'is-neg' : '')}
+      ${stat('Ticket médio', money(ms.ticket), MONTHS[d.getMonth()])}
+    </section>
+    <div class="layout-2">
+      <div class="col">
+        <section class="panel">
+          ${panelHead('Últimos 7 dias', `<span class="num">${money(sum(series, (s) => s.v))}</span>`)}
+          <div class="panel-body chart-wrap">${barChart(series, t)}</div>
+        </section>
+        <section class="panel">
+          ${panelHead(`Mais vendidos em ${MONTHS[d.getMonth()].toLowerCase()}`, 'por quantidade')}
+          ${top.length ? `<ol class="rank">${top.map((r, i) => `<li><span class="rank-n num">${i + 1}</span>
+            <span class="rank-main"><span class="row-title">${esc(r.name)}</span>${meterBar(r.qty, topMax)}</span>
+            <span class="rank-val num"><b>${num(r.qty)} un</b><small>${money(r.revenue)}</small></span></li>`).join('')}</ol>`
+          : emptyState(ICON.chart, 'Nenhuma venda neste mês', 'As vendas lançadas aparecem aqui.')}
+        </section>
+      </div>
+      <div class="col">
+        <section class="panel">
+          ${panelHead('Atenção', alertCount ? `<span class="count-pill">${alertCount}</span>` : '')}
+          ${groups.length ? groups.map(([label, rows]) => `<div class="group"><h3 class="group-label">${label}</h3>${rows.join('')}</div>`).join('')
+          : emptyState(ICON.check, 'Tudo em dia', 'Nenhum estoque baixo nem evento próximo.')}
+        </section>
+      </div>
     </div>`;
 }
 
@@ -587,11 +640,17 @@ const catState = { q: '', cat: 'Todas' };
 function viewCatalog() {
   const cats = [...new Set(db.products.map((p) => p.category))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   if (!cats.includes(catState.cat)) catState.cat = 'Todas';
+  const activeN = db.products.filter((p) => p.active).length;
   return `
-    <div class="search">${ICON.search}<input type="search" id="catSearch" placeholder="Buscar produto…" value="${esc(catState.q)}" data-input="catSearch" autocomplete="off"></div>
-    <div class="chips">${['Todas', ...cats].map((c) => `<button class="chip ${c === catState.cat ? 'active' : ''}" data-action="catFilter" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <div id="catList">${catalogList()}</div>
-    <a class="fab" href="#produto">${ICON.plus}<span>Novo produto</span></a>`;
+    ${pageHead('Catálogo', `${plural(db.products.length, 'produto', 'produtos')} · ${activeN} ${activeN === 1 ? 'ativo' : 'ativos'}`,
+      `<a class="btn btn-primary hide-mobile" href="#produto">${ICON.plus}<span>Novo produto</span></a>`)}
+    <div class="toolbar">${searchBox('catSearch', 'Buscar produto ou categoria', catState.q, 'catSearch')}</div>
+    ${tabs(['Todas', ...cats].map((c) => ({ v: c, label: c, count: c === 'Todas' ? db.products.length : db.products.filter((p) => p.category === c).length })), catState.cat, 'catFilter', 'cat')}
+    <section class="panel">
+      <div class="table-head cat-grid hide-mobile"><span>Produto</span><span class="right">Preço</span><span class="right">Custo</span><span class="right">Margem</span><span class="center">Ativo</span><span></span></div>
+      <div id="catList">${catalogList()}</div>
+    </section>
+    <a class="fab show-mobile" href="#produto">${ICON.plus}<span>Novo produto</span></a>`;
 }
 function catalogList() {
   const q = catState.q.trim().toLowerCase();
@@ -599,20 +658,19 @@ function catalogList() {
     .filter((p) => catState.cat === 'Todas' || p.category === catState.cat)
     .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
     .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name, 'pt-BR'));
-  if (!list.length) return emptyState('🍰', db.products.length ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado.<br>Toque em <b>Novo produto</b> para começar.');
+  if (!list.length) return db.products.length
+    ? emptyState(ICON.search, 'Nenhum produto encontrado', 'Tente outro termo ou categoria.')
+    : emptyState(ICON.book, 'Nenhum produto cadastrado', 'Cadastre seus doces com preço e ficha técnica.', `<a class="btn btn-primary" href="#produto">${ICON.plus}<span>Novo produto</span></a>`);
   return list.map((p) => {
     const cost = productCost(p), m = marginPct(p.price, cost);
-    return `<div class="card product-card ${p.active ? '' : 'inactive'}">
-      ${thumbHtml(p)}
-      <div class="info">
-        <div class="name">${esc(p.name)}</div>
-        <span class="badge">${esc(p.category)}</span> ${p.active ? '' : '<span class="badge red">Inativo</span>'}
-        <div class="prices"><span>Venda <b>${money(p.price)}</b></span><span>Custo <b>${money(cost)}</b></span><span class="${marginClass(m)}">Margem ${pct(m)}</span></div>
-      </div>
-      <div class="actions">
-        <label class="switch" aria-label="Ativar ou desativar ${esc(p.name)}"><input type="checkbox" ${p.active ? 'checked' : ''} data-change="toggleProduct" data-id="${p.id}"><span></span></label>
-        <a class="icon-btn" href="#produto/${p.id}" aria-label="Editar">${ICON.edit}</a>
-      </div>
+    return `<div class="cat-row cat-grid ${p.active ? '' : 'is-off'}">
+      <a class="cell-main" href="#produto/${p.id}">${thumbHtml(p)}<span class="row-text"><span class="row-title">${esc(p.name)}</span>
+        <span class="row-meta">${esc(p.category)}${p.active ? '' : ' · Inativo'}</span></span></a>
+      <span class="cell-price num"><b>${money(p.price)}</b><small class="show-mobile">custo ${money(cost)} · <span class="${marginClass(m)}">${pct(m)}</span></small></span>
+      <span class="num right hide-mobile muted">${money(cost)}</span>
+      <span class="num right hide-mobile"><span class="${marginClass(m)}">${pct(m)}</span></span>
+      <span class="center"><label class="switch" title="${p.active ? 'Desativar' : 'Ativar'}"><input type="checkbox" ${p.active ? 'checked' : ''} data-change="toggleProduct" data-id="${p.id}" aria-label="Produto ativo: ${esc(p.name)}"><span></span></label></span>
+      <a class="icon-btn hide-mobile" href="#produto/${p.id}" aria-label="Editar ${esc(p.name)}">${ICON.edit}</a>
     </div>`;
   }).join('');
 }
@@ -625,74 +683,87 @@ function viewProduct(id) {
   draft = p ? clone(p) : { id: null, name: '', category: '', photo: '', price: '', yield: 1, active: true, recipe: [] };
   setTitle(p ? 'Editar produto' : 'Novo produto');
   return `
-    <form id="productForm" data-submit="saveProduct" novalidate>
-      <div class="card">
-        <div class="photo-pick">
-          <div id="photoPrev">${thumbHtml(draft)}</div>
-          <div class="stack grow">
-            <label class="btn btn-sm btn-outline">📷 ${draft.photo ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" data-change="pickPhoto" hidden></label>
-            <button type="button" class="btn btn-sm btn-ghost ${draft.photo ? '' : 'hidden'}" id="btnRemovePhoto" data-action="removePhoto">Remover foto</button>
+    ${pageHead(p ? 'Editar produto' : 'Novo produto', p ? esc(p.name) : 'Dados de venda e ficha técnica', '', '#catalogo')}
+    <form id="productForm" class="form-layout" data-submit="saveProduct" novalidate>
+      <div class="col">
+        <section class="panel">
+          ${panelHead('Informações')}
+          <div class="panel-body">
+            <div class="photo-pick">
+              <div id="photoPrev">${thumbHtml(draft, 'lg')}</div>
+              <div class="photo-actions">
+                <label class="btn btn-sm btn-secondary">${ICON.camera}<span>${draft.photo ? 'Trocar foto' : 'Adicionar foto'}</span><input type="file" accept="image/*" data-change="pickPhoto" hidden></label>
+                <button type="button" class="btn btn-sm btn-ghost ${draft.photo ? '' : 'hidden'}" id="btnRemovePhoto" data-action="removePhoto">Remover</button>
+                <p class="hint">Opcional. A imagem é reduzida para economizar espaço.</p>
+              </div>
+            </div>
+            <label class="field"><span>Nome <em>*</em></span><input id="pName" value="${esc(draft.name)}" placeholder="Ex.: Brigadeiro gourmet" data-input="draftField" data-field="name" autocomplete="off"></label>
+            <label class="field"><span>Categoria <em>*</em></span><input id="pCat" list="catOptions" value="${esc(draft.category)}" placeholder="Bolo, torta, brigadeiro…" data-input="draftField" data-field="category" autocomplete="off">
+              <datalist id="catOptions">${[...new Set([...CATEGORIES, ...db.products.map((x) => x.category)])].map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
+            <div class="grid2">
+              <label class="field"><span>Preço de venda <em>*</em></span><span class="input-affix"><i>R$</i><input id="pPrice" inputmode="decimal" value="${numField(draft.price)}" placeholder="0,00" data-input="draftNum" data-field="price"></span></label>
+              <label class="field"><span>Rendimento</span><span class="input-affix suffix"><input id="pYield" inputmode="decimal" value="${numField(draft.yield)}" data-input="draftNum" data-field="yield"><i>un</i></span></label>
+            </div>
+            <label class="toggle-row"><span class="switch"><input type="checkbox" id="pActive" ${draft.active ? 'checked' : ''} data-change="draftActive"><span></span></span>
+              <span><b>Produto ativo</b><small>Aparece na tela de vendas</small></span></label>
           </div>
-        </div>
-        <p class="hint">Foto opcional. Ela é reduzida automaticamente para economizar espaço.</p>
-        <label class="field mt"><span>Nome <em>*</em></span><input id="pName" value="${esc(draft.name)}" placeholder="Ex.: Brigadeiro gourmet" data-input="draftField" data-field="name"></label>
-        <label class="field"><span>Categoria <em>*</em></span><input id="pCat" list="catOptions" value="${esc(draft.category)}" placeholder="Ex.: Bolo, Torta, Brigadeiro…" data-input="draftField" data-field="category">
-          <datalist id="catOptions">${[...new Set([...CATEGORIES, ...db.products.map((x) => x.category)])].map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
-        <div class="grid2">
-          <label class="field"><span>Preço de venda (R$) <em>*</em></span><input id="pPrice" inputmode="decimal" value="${numField(draft.price)}" placeholder="0,00" data-input="draftNum" data-field="price"></label>
-          <label class="field"><span>Rendimento</span><input id="pYield" inputmode="decimal" value="${numField(draft.yield)}" data-input="draftNum" data-field="yield"><div class="hint">unidades por receita</div></label>
-        </div>
-        <label class="row gap"><span class="switch"><input type="checkbox" id="pActive" ${draft.active ? 'checked' : ''} data-change="draftActive"><span></span></span> Produto ativo (aparece em Vendas)</label>
+        </section>
+        <section class="panel">
+          ${panelHead('Ficha técnica', 'quantidades da receita inteira')}
+          <div class="panel-body">
+            <p class="hint" style="margin:0 0 var(--sp-4)">O custo por unidade é o custo da receita dividido pelo rendimento.</p>
+            ${draft.recipe.length || db.ingredients.length ? `<div class="recipe-head hide-mobile"><span>Insumo</span><span>Quantidade</span><span class="right">Custo</span><span></span></div>` : ''}
+            <div id="recipeBox">${recipeRows()}</div>
+            ${db.ingredients.length
+              ? `<button type="button" class="btn btn-sm btn-secondary" data-action="addRecipeRow">${ICON.plus}<span>Adicionar insumo</span></button>`
+              : `<div class="notice">${ICON.info}<p>Cadastre a matéria-prima em <a href="#insumos">Insumos</a> para montar a ficha técnica.</p></div>`}
+          </div>
+        </section>
       </div>
-
-      <div class="card">
-        <div class="card-title"><h2>Ficha técnica</h2></div>
-        <p class="hint" style="margin-top:-6px">Informe os insumos e quantidades da <b>receita inteira</b>. O custo por unidade = custo da receita ÷ rendimento.</p>
-        <div id="recipeBox">${recipeRows()}</div>
-        ${db.ingredients.length
-          ? `<button type="button" class="btn btn-sm btn-outline" data-action="addRecipeRow">${ICON.plus} Adicionar insumo</button>`
-          : `<p class="alert gold"><span class="emo">💡</span><span>Cadastre a matéria-prima na aba <a href="#insumos"><b>Insumos</b></a> para montar a ficha técnica.</span></p>`}
-        <div class="cost-box mt" id="costBox">${costBoxHtml()}</div>
-      </div>
-
-      <button class="btn btn-block btn-lg" type="submit">Salvar produto</button>
-      <div class="row gap mt">
-        <a class="btn btn-outline grow" href="#catalogo">Cancelar</a>
-        ${p ? `<button type="button" class="btn btn-danger grow" data-action="deleteProduct" data-id="${p.id}">${ICON.trash} Excluir</button>` : ''}
-      </div>
+      <aside class="col col-side">
+        <section class="panel is-sticky">
+          ${panelHead('Custo e margem')}
+          <div class="panel-body" id="costBox">${costBoxHtml()}</div>
+          <div class="panel-foot">
+            <button class="btn btn-primary btn-block" type="submit">Salvar produto</button>
+            <a class="btn btn-secondary btn-block" href="#catalogo">Cancelar</a>
+            ${p ? `<button type="button" class="btn btn-ghost btn-block text-danger" data-action="deleteProduct" data-id="${p.id}">${ICON.trash}<span>Excluir produto</span></button>` : ''}
+          </div>
+        </section>
+      </aside>
     </form>`;
 }
 function recipeRows() {
-  if (!draft.recipe.length) return '<p class="muted">Nenhum insumo na ficha técnica.</p>';
+  if (!draft.recipe.length) return `<p class="muted recipe-empty">Nenhum insumo na ficha técnica.</p>`;
   const opts = [...db.ingredients].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return draft.recipe.map((r, idx) => {
     const i = ing(r.ingredientId);
     return `<div class="recipe-row">
-      <select data-change="recipeIng" data-idx="${idx}" aria-label="Insumo">
-        <option value="">Selecione…</option>
+      <select data-change="recipeIng" data-idx="${idx}" aria-label="Insumo da linha ${idx + 1}">
+        <option value="">Selecione o insumo</option>
         ${opts.map((o) => `<option value="${o.id}" ${o.id === r.ingredientId ? 'selected' : ''}>${esc(o.name)} (${o.unit})</option>`).join('')}
       </select>
-      <input inputmode="decimal" value="${numField(r.qty)}" placeholder="Qtd${i ? ' ' + i.unit : ''}" data-input="recipeQty" data-idx="${idx}" aria-label="Quantidade">
-      <button type="button" class="icon-btn danger" data-action="removeRecipeRow" data-idx="${idx}" aria-label="Remover">${ICON.trash}</button>
-      <div class="cost" id="rc${idx}">${recipeLineText(r)}</div>
+      <span class="input-affix suffix"><input inputmode="decimal" value="${numField(r.qty)}" placeholder="0" data-input="recipeQty" data-idx="${idx}" aria-label="Quantidade da linha ${idx + 1}"><i>${i ? i.unit : ''}</i></span>
+      <span class="num right recipe-cost" id="rc${idx}">${recipeLineText(r)}</span>
+      <button type="button" class="icon-btn" data-action="removeRecipeRow" data-idx="${idx}" aria-label="Remover linha ${idx + 1}">${ICON.trash}</button>
     </div>`;
   }).join('');
 }
 function recipeLineText(r) {
   const i = ing(r.ingredientId);
-  if (!i) return '';
-  return `${num(r.qty || 0)} ${i.unit} × ${money(i.cost)}/${i.unit} = <b>${money(i.cost * (r.qty || 0))}</b>`;
+  return i ? money(i.cost * (r.qty || 0)) : '—';
 }
 function costBoxHtml() {
   const price = +draft.price || 0, y = +draft.yield > 0 ? +draft.yield : 1;
   const batch = recipeCost(draft.recipe, 1), unit = batch / y, m = marginPct(price, unit);
-  return `<div class="summary-list">
-    <div><span>Custo da receita</span><b>${money(batch)}</b></div>
-    <div><span>Custo por unidade (÷ ${num(y)})</span><b>${money(unit)}</b></div>
-    <div><span>Preço de venda</span><b>${money(price)}</b></div>
-    <div class="total"><span>Margem</span><span class="${marginClass(m)}">${price ? pct(m) : '—'}</span></div>
-    ${unit > 0 ? `<div class="hint"><span>Preço sugerido (custo × 3): <b>${money(unit * 3)}</b></span></div>` : ''}
-  </div>`;
+  return `<dl class="statement">
+    <div><dt>Custo da receita</dt><dd class="num">${money(batch)}</dd></div>
+    <div><dt>Rendimento</dt><dd class="num">${num(y)} un</dd></div>
+    <div><dt>Custo por unidade</dt><dd class="num">${money(unit)}</dd></div>
+    <div><dt>Preço de venda</dt><dd class="num">${money(price)}</dd></div>
+    <div class="result"><dt>Margem</dt><dd class="num ${price ? marginClass(m) : ''}">${price ? pct(m) : '—'}</dd></div>
+  </dl>
+  ${unit > 0 ? `<p class="hint">Referência: custo × 3 = <b class="num">${money(unit * 3)}</b></p>` : ''}`;
 }
 
 /* ---------- 6.4 Matéria-prima (insumos) ---------- */
@@ -700,13 +771,15 @@ const ingState = { q: '', low: false };
 function viewIngredients() {
   const lowCount = lowStock().length;
   return `
-    <div class="search">${ICON.search}<input type="search" id="ingSearch" placeholder="Buscar insumo ou fornecedor…" value="${esc(ingState.q)}" data-input="ingSearch" autocomplete="off"></div>
-    <div class="chips">
-      <button class="chip ${ingState.low ? '' : 'active'}" data-action="ingLow" data-v="0">Todos (${db.ingredients.length})</button>
-      <button class="chip ${ingState.low ? 'active' : ''}" data-action="ingLow" data-v="1">⚠️ Abaixo do mínimo (${lowCount})</button>
-    </div>
-    <div id="ingList">${ingredientList()}</div>
-    <button class="fab" data-action="editIngredient">${ICON.plus}<span>Novo insumo</span></button>`;
+    ${pageHead('Matéria-prima', `${plural(db.ingredients.length, 'insumo', 'insumos')}${lowCount ? ` · <span class="text-danger">${lowCount} abaixo do mínimo</span>` : ''}`,
+      `<button class="btn btn-primary hide-mobile" data-action="editIngredient">${ICON.plus}<span>Novo insumo</span></button>`)}
+    <div class="toolbar">${searchBox('ingSearch', 'Buscar insumo ou fornecedor', ingState.q, 'ingSearch')}</div>
+    ${tabs([{ v: '0', label: 'Todos', count: db.ingredients.length }, { v: '1', label: 'Abaixo do mínimo', count: lowCount }], ingState.low ? '1' : '0', 'ingLow', 'v')}
+    <section class="panel">
+      <div class="table-head ing-grid hide-mobile"><span>Insumo</span><span>Estoque</span><span class="right">Mínimo</span><span class="right">Custo</span><span></span></div>
+      <div id="ingList">${ingredientList()}</div>
+    </section>
+    <button class="fab show-mobile" data-action="editIngredient">${ICON.plus}<span>Novo insumo</span></button>`;
 }
 function ingredientList() {
   const q = ingState.q.trim().toLowerCase();
@@ -714,20 +787,25 @@ function ingredientList() {
     .filter((i) => !ingState.low || i.stock < i.minStock)
     .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.supplier || '').toLowerCase().includes(q))
     .sort((a, b) => ((b.stock < b.minStock) - (a.stock < a.minStock)) || a.name.localeCompare(b.name, 'pt-BR'));
-  if (!list.length) return emptyState('📦', db.ingredients.length ? 'Nenhum insumo encontrado.' : 'Nenhum insumo cadastrado.<br>Toque em <b>Novo insumo</b>.');
+  if (!list.length) return db.ingredients.length
+    ? emptyState(ICON.search, ingState.low ? 'Nenhum insumo abaixo do mínimo' : 'Nenhum insumo encontrado', ingState.low ? 'O estoque está em dia.' : 'Tente outro termo.')
+    : emptyState(ICON.box, 'Nenhum insumo cadastrado', 'Cadastre a matéria-prima para calcular custos e controlar o estoque.', `<button class="btn btn-primary" data-action="editIngredient">${ICON.plus}<span>Novo insumo</span></button>`);
   return list.map((i) => {
     const isLow = i.stock < i.minStock;
-    return `<div class="card ${isLow ? 'low' : ''}">
-      <div class="row between gap">
-        <div class="grow"><div class="item"><div class="grow"><div class="title">${esc(i.name)} ${isLow ? '<span class="badge red">Abaixo do mínimo</span>' : ''}</div>
-          <div class="meta">${i.supplier ? 'Fornecedor: ' + esc(i.supplier) : 'Sem fornecedor'}</div></div></div></div>
-        <button class="icon-btn" data-action="editIngredient" data-id="${i.id}" aria-label="Editar">${ICON.edit}</button>
-        <button class="icon-btn danger" data-action="deleteIngredient" data-id="${i.id}" aria-label="Excluir">${ICON.trash}</button>
-      </div>
-      <div class="stock-line"><span>Estoque <b>${num(i.stock)} ${i.unit}</b></span><span>Mínimo <b>${num(i.minStock)} ${i.unit}</b></span><span>Custo <b>${money(i.cost)}/${i.unit}</b></span></div>
-      <div class="btn-row">
-        <button class="btn btn-sm" data-action="stockIn" data-id="${i.id}">＋ Entrada de compra</button>
-        <button class="btn btn-sm btn-outline" data-action="stockAdjust" data-id="${i.id}">Ajuste de estoque</button>
+    const ratio = i.minStock > 0 ? Math.min(100, Math.max(0, i.stock / (i.minStock * 2) * 100)) : 100;
+    return `<div class="ing-row ing-grid ${isLow ? 'low' : ''}">
+      <div class="cell-main"><span class="row-text"><span class="row-title">${esc(i.name)}${isLow ? ' ' + tag('Repor', 'danger') : ''}</span>
+        <span class="row-meta">${i.supplier ? esc(i.supplier) : 'Sem fornecedor'}</span></span></div>
+      <div class="cell-stock"><span class="num"><b>${num(i.stock)}</b> ${i.unit}</span>
+        <span class="meter ${isLow ? 'is-low' : ''}" title="Estoque em relação ao mínimo"><i style="width:${ratio.toFixed(0)}%"></i></span>
+        <span class="row-meta show-mobile">mín. ${num(i.minStock)} ${i.unit} · ${money(i.cost)}/${i.unit}</span></div>
+      <div class="num right hide-mobile muted">${num(i.minStock)} ${i.unit}</div>
+      <div class="num right hide-mobile">${money(i.cost)}<span class="muted">/${i.unit}</span></div>
+      <div class="cell-actions">
+        <button class="btn btn-sm btn-secondary" data-action="stockIn" data-id="${i.id}">${ICON.plus}<span>Entrada de compra</span></button>
+        <button class="btn btn-sm btn-secondary" data-action="stockAdjust" data-id="${i.id}">Ajuste de estoque</button>
+        <button class="icon-btn" data-action="editIngredient" data-id="${i.id}" aria-label="Editar ${esc(i.name)}">${ICON.edit}</button>
+        <button class="icon-btn hide-mobile" data-action="deleteIngredient" data-id="${i.id}" aria-label="Excluir ${esc(i.name)}">${ICON.trash}</button>
       </div>
     </div>`;
   }).join('');
@@ -735,76 +813,80 @@ function ingredientList() {
 
 /* ---------- 6.5 Vendas do dia ---------- */
 const saleState = { cart: [], date: today(), payment: 'Pix', client: '' };
+const paySegmented = (active, action) => `<div class="segmented" role="radiogroup" aria-label="Forma de pagamento">${PAYMENTS.map((pm) =>
+  `<button type="button" class="seg ${pm === active ? 'is-active' : ''}" role="radio" aria-checked="${pm === active}" data-action="${action}" data-v="${pm}">${pm}</button>`).join('')}</div>`;
 function viewSales() {
-  const s = saleState;
+  const s = saleState, isToday = s.date === today();
   return `
-    <div class="card row gap">
-      <label class="grow" style="font-weight:700">Data das vendas
-        <input type="date" value="${s.date}" max="${today()}" data-change="saleDate" style="margin-top:4px"></label>
-      ${s.date !== today() ? `<button class="btn btn-sm btn-outline" data-action="saleToday" style="margin-top:22px">Hoje</button>` : ''}
+    ${pageHead('Vendas', isToday ? 'Toque nos produtos para montar a venda' : `Lançando vendas de <b>${fmtDate(s.date)}</b>`,
+      `<div class="date-ctl">${isToday ? '' : `<button class="btn btn-sm btn-ghost" data-action="saleToday">Voltar para hoje</button>`}
+        <input type="date" class="input-sm" value="${s.date}" max="${today()}" data-change="saleDate" aria-label="Data das vendas"></div>`)}
+    <div class="sales-layout">
+      <div class="tiles" id="tiles">${saleTiles()}</div>
+      <div id="cartBox" class="${s.cart.length ? '' : 'is-empty'}">${cartHtml()}</div>
+      <div id="dayList">${dayListHtml()}</div>
     </div>
-    ${s.date !== today() ? `<p class="alert gold"><span class="emo">🗓️</span><span>Lançando vendas em <b>${fmtDate(s.date)}</b>.</span></p>` : ''}
-    <h2>Toque no produto para vender</h2>
-    <div class="tiles" id="tiles">${saleTiles()}</div>
-    <div id="cartBox">${cartHtml()}</div>
-    <div id="dayList">${dayListHtml()}</div>
     <div id="cartBar">${cartBarHtml()}</div>`;
 }
 function saleTiles() {
   const list = db.products.filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-  if (!list.length) return `<div style="grid-column:1/-1">${emptyState('🍰', 'Nenhum produto ativo. Cadastre no <a href="#catalogo">Catálogo</a>.')}</div>`;
+  if (!list.length) return `<div class="tiles-empty">${emptyState(ICON.book, 'Nenhum produto ativo', 'Ative ou cadastre produtos no catálogo.', `<a class="btn btn-secondary" href="#catalogo">Ir para o catálogo</a>`)}</div>`;
   return list.map((p) => {
     const inCart = saleState.cart.find((c) => c.productId === p.id);
-    return `<button class="tile ${inCart ? 'in-cart' : ''}" data-action="addToCart" data-id="${p.id}">
-      ${inCart ? `<span class="qty">${inCart.qty}</span>` : ''}
-      ${thumbHtml(p)}<span class="tname">${esc(p.name)}</span><span class="tprice">${money(p.price)}</span></button>`;
+    return `<button class="tile ${inCart ? 'in-cart' : ''}" data-action="addToCart" data-id="${p.id}" aria-label="Adicionar ${esc(p.name)}">
+      ${inCart ? `<span class="qty num">${inCart.qty}</span>` : ''}
+      ${thumbHtml(p)}<span class="tname">${esc(p.name)}</span><span class="tprice num">${money(p.price)}</span></button>`;
   }).join('');
 }
 const cartTotal = () => sum(saleState.cart, (c) => { const p = prod(c.productId); return p ? p.price * c.qty : 0; });
 function cartHtml() {
   const s = saleState;
-  if (!s.cart.length) return '';
-  return `<div class="card">
-    <div class="card-title"><h2>Venda atual</h2><button class="btn btn-sm btn-ghost" data-action="clearCart">Limpar</button></div>
-    ${s.cart.map((c) => { const p = prod(c.productId); return `<div class="item">
-      <div class="grow"><div class="title">${esc(p.name)}</div><div class="meta">${money(p.price)} × ${c.qty} = <b>${money(p.price * c.qty)}</b></div></div>
-      <div class="qty-ctrl"><button data-action="cartQty" data-id="${p.id}" data-d="-1" aria-label="Diminuir">−</button><b>${c.qty}</b><button data-action="cartQty" data-id="${p.id}" data-d="1" aria-label="Aumentar">+</button></div>
-    </div>`; }).join('')}
-    <h3 class="mt">Forma de pagamento</h3>
-    <div class="chips pay">${PAYMENTS.map((pm) => `<button class="chip ${pm === s.payment ? 'active' : ''}" data-action="salePay" data-v="${pm}">${pm}</button>`).join('')}</div>
-    <label class="field"><span>Cliente (opcional)</span><input list="clientList" value="${esc(s.client)}" placeholder="Nome do cliente" data-input="saleClient">
-      <datalist id="clientList">${knownClients().map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
-    <div class="total-line"><span>Total</span><span>${money(cartTotal())}</span></div>
-  </div>`;
+  if (!s.cart.length) return `<section class="panel cart-panel">${panelHead('Venda atual')}${emptyState(ICON.cart, 'Nenhum item', 'Toque em um produto para começar.')}</section>`;
+  return `<section class="panel cart-panel">
+    <header class="panel-head"><h2>Venda atual</h2><button class="btn btn-sm btn-ghost" data-action="clearCart">Limpar</button></header>
+    <div class="cart-items">${s.cart.map((c) => { const p = prod(c.productId); return `<div class="cart-item">
+      <div class="row-text"><span class="row-title">${esc(p.name)}</span><span class="row-meta num">${money(p.price)} × ${c.qty} = <b>${money(p.price * c.qty)}</b></span></div>
+      <div class="stepper"><button type="button" data-action="cartQty" data-id="${p.id}" data-d="-1" aria-label="Diminuir">${ICON.minus}</button><b class="num">${c.qty}</b><button type="button" data-action="cartQty" data-id="${p.id}" data-d="1" aria-label="Aumentar">${ICON.plus}</button></div>
+    </div>`; }).join('')}</div>
+    <div class="panel-body cart-form">
+      <span class="label">Forma de pagamento</span>
+      ${paySegmented(s.payment, 'salePay')}
+      <label class="field"><span>Cliente <small>(opcional)</small></span><input list="clientList" value="${esc(s.client)}" placeholder="Nome do cliente" data-input="saleClient" autocomplete="off">
+        <datalist id="clientList">${knownClients().map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
+      <div class="total-line"><span>Total</span><span class="num">${money(cartTotal())}</span></div>
+      <button class="btn btn-primary btn-lg btn-block hide-mobile" data-action="finishSale">${ICON.check}<span>Finalizar venda</span></button>
+    </div>
+  </section>`;
 }
 function cartBarHtml() {
   const s = saleState;
   if (!s.cart.length) return '';
   const n = sum(s.cart, (c) => c.qty);
-  return `<div class="cartbar"><div class="grow"><strong>${money(cartTotal())}</strong><small>${n} item(ns) · ${s.payment}</small></div>
-    <button class="btn" data-action="finishSale">✓ Finalizar</button></div>`;
+  return `<div class="cartbar show-mobile"><div class="cartbar-info"><strong class="num">${money(cartTotal())}</strong><small>${plural(n, 'item', 'itens')} · ${s.payment}</small></div>
+    <button class="btn btn-primary" data-action="finishSale">${ICON.check}<span>Finalizar</span></button></div>`;
 }
 function dayListHtml() {
   const list = salesOn(saleState.date).sort((a, b) => (b.time || '').localeCompare(a.time || ''));
   const total = sum(list, (s) => s.total);
-  const byPay = PAYMENTS.map((pm) => ({ pm, v: sum(list.filter((s) => s.payment === pm), (s) => s.total) })).filter((x) => x.v);
-  return `<div class="card">
-    <div class="card-title"><h2>Vendas de ${saleState.date === today() ? 'hoje' : fmtDate(saleState.date)}</h2><span class="badge">${list.length}</span></div>
+  const isToday = saleState.date === today();
+  return `<section class="panel">
+    ${panelHead(isToday ? 'Vendas de hoje' : `Vendas de ${fmtDate(saleState.date)}`, list.length ? `<span class="num">${plural(list.length, 'venda', 'vendas')} · <b>${money(total)}</b></span>` : '')}
     ${list.length ? `
-      <div class="total-line" style="padding-top:0"><span>Total do dia</span><span>${money(total)}</span></div>
-      <div class="chips wrap">${byPay.map((x) => `<span class="badge blue">${x.pm}: ${money(x.v)}</span>`).join('')}</div>
-      ${list.map((s) => `<div class="item">
-        <div class="grow"><div class="title">${money(s.total)} <span class="badge">${s.payment}</span></div>
-          <div class="meta">${s.time || ''} · ${s.items.map((i) => `${num(i.qty)}× ${esc(i.name)}`).join(', ')}${s.client ? ' · ' + esc(s.client) : ''}</div></div>
-        <button class="icon-btn" data-action="editSale" data-id="${s.id}" aria-label="Editar venda">${ICON.edit}</button>
-        <button class="icon-btn danger" data-action="deleteSale" data-id="${s.id}" aria-label="Excluir venda">${ICON.trash}</button>
+      <div class="pay-summary">${PAYMENTS.map((pm) => `<div><span class="label">${pm}</span><span class="num">${money(sum(list.filter((s) => s.payment === pm), (s) => s.total))}</span></div>`).join('')}</div>
+      ${list.map((s) => `<div class="sale-row">
+        <span class="sale-time num">${s.time || '—'}</span>
+        <div class="row-text"><span class="row-title">${s.items.map((i) => `${num(i.qty)}× ${esc(i.name)}`).join(', ')}</span>
+          <span class="row-meta">${s.payment}${s.client ? ' · ' + esc(s.client) : ''}</span></div>
+        <span class="num sale-amount">${money(s.total)}</span>
+        <span class="row-actions"><button class="icon-btn" data-action="editSale" data-id="${s.id}" aria-label="Editar venda">${ICON.edit}</button><button class="icon-btn" data-action="deleteSale" data-id="${s.id}" aria-label="Excluir venda">${ICON.trash}</button></span>
       </div>`).join('')}`
-    : emptyState('🛒', 'Nenhuma venda lançada neste dia.')}
-  </div>`;
+    : emptyState(ICON.cart, 'Nenhuma venda neste dia', 'As vendas finalizadas aparecem aqui.')}
+  </section>`;
 }
 function renderSaleParts() {
   $('#tiles').innerHTML = saleTiles();
   $('#cartBox').innerHTML = cartHtml();
+  $('#cartBox').classList.toggle('is-empty', !saleState.cart.length);
   $('#cartBar').innerHTML = cartBarHtml();
 }
 
@@ -815,71 +897,71 @@ function viewClosing() {
   const byProduct = productTotals(ms.sales);
   const byPay = PAYMENTS.map((pm) => { const l = ms.sales.filter((s) => s.payment === pm); return { pm, count: l.length, v: sum(l, (s) => s.total) }; });
   const weeks = weeksOfMonth(m, ms.sales);
+  const weekMax = Math.max(...weeks.map((w) => w.v), 1);
   const marginTotal = ms.revenue ? ms.profit / ms.revenue * 100 : 0;
+  const [y, mm] = m.split('-');
 
   return `
-    <div class="print-only"><h1>Lima Gourmet — Fechamento de ${monthLabel(m)}</h1><p>Gerado em ${fmtDate(today())} às ${nowTime()}</p></div>
-    <div class="card row gap no-print">
-      <button class="icon-btn" data-action="closeMonthNav" data-d="-1" aria-label="Mês anterior">${ICON.left}</button>
-      <input type="month" class="grow" value="${m}" data-change="closeMonth" aria-label="Mês e ano">
-      <button class="icon-btn" data-action="closeMonthNav" data-d="1" aria-label="Próximo mês">${ICON.right}</button>
-    </div>
-    <h2>${monthLabel(m)}</h2>
-    <div class="kpis">
-      <div class="kpi"><div class="label">Faturamento</div><div class="value">${money(ms.revenue)}</div><div class="sub">${ms.count} venda(s)</div></div>
-      <div class="kpi"><div class="label">Custo insumos</div><div class="value">${money(ms.cost)}</div><div class="sub">dos produtos vendidos</div></div>
-      <div class="kpi"><div class="label">Despesas extras</div><div class="value">${money(ms.expenses)}</div><div class="sub">${ms.expensesList.length} lançamento(s)</div></div>
-      <div class="kpi ${ms.profit >= 0 ? 'good' : 'bad'}"><div class="label">Lucro líquido</div><div class="value">${money(ms.profit)}</div><div class="sub">margem ${pct(marginTotal)}</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><h2>Resumo</h2></div>
-      <div class="summary-list">
-        <div><span>Faturamento</span><b>${money(ms.revenue)}</b></div>
-        <div><span>(−) Custo dos insumos vendidos</span><b>${money(ms.cost)}</b></div>
-        <div><span>(−) Despesas extras</span><b>${money(ms.expenses)}</b></div>
-        <div class="total"><span>(=) Lucro líquido</span><span class="${ms.profit >= 0 ? 'm-good' : 'm-bad'}">${money(ms.profit)}</span></div>
-        <div><span>Ticket médio</span><b>${money(ms.ticket)}</b></div>
+    <div class="print-only print-head"><h1>Lima Gourmet</h1><p>Fechamento de ${MONTHS[+mm - 1]} de ${y} · gerado em ${fmtDate(today())} às ${nowTime()}</p></div>
+    ${pageHead('Fechamento', `${MONTHS[+mm - 1]} de ${y}`,
+      `<div class="month-ctl no-print">
+        <button class="icon-btn" data-action="closeMonthNav" data-d="-1" aria-label="Mês anterior">${ICON.left}</button>
+        <input type="month" class="input-sm" value="${m}" data-change="closeMonth" aria-label="Mês e ano">
+        <button class="icon-btn" data-action="closeMonthNav" data-d="1" aria-label="Próximo mês">${ICON.right}</button></div>`)}
+    <div class="layout-2 layout-even">
+      <div class="col">
+        <section class="panel">
+          ${panelHead('Resultado do mês', plural(ms.count, 'venda', 'vendas'))}
+          <div class="panel-body">
+            <dl class="statement">
+              <div><dt>Faturamento</dt><dd class="num">${money(ms.revenue)}</dd></div>
+              <div class="is-minus"><dt>Custo dos insumos vendidos</dt><dd class="num">− ${money(ms.cost)}</dd></div>
+              <div class="is-minus"><dt>Despesas extras</dt><dd class="num">− ${money(ms.expenses)}</dd></div>
+              <div class="result"><dt>Lucro líquido</dt><dd class="num ${ms.profit < 0 ? 'is-neg' : 'is-pos'}">${money(ms.profit)}</dd></div>
+            </dl>
+          </div>
+          <div class="stats stats-inline">${stat('Margem líquida', pct(marginTotal))}${stat('Ticket médio', money(ms.ticket))}${stat('Vendas', String(ms.count))}</div>
+        </section>
+        <section class="panel">
+          ${panelHead('Despesas extras', `<span class="num">${money(ms.expenses)}</span>`)}
+          <form class="expense-form no-print" data-submit="addExpense" novalidate>
+            <label class="field"><span>Descrição</span><input id="expDesc" placeholder="Ex.: gás, entregas" autocomplete="off"></label>
+            <label class="field"><span>Valor</span><span class="input-affix"><i>R$</i><input id="expVal" inputmode="decimal" placeholder="0,00"></span></label>
+            <button class="btn btn-secondary" type="submit">${ICON.plus}<span>Lançar</span></button>
+          </form>
+          ${ms.expensesList.length ? ms.expensesList.map((e) => `<div class="list-row"><span class="row-title grow">${esc(e.desc)}</span><span class="num">${money(e.value)}</span>
+            <button class="icon-btn no-print" data-action="deleteExpense" data-id="${e.id}" aria-label="Excluir despesa ${esc(e.desc)}">${ICON.trash}</button></div>`).join('')
+          : `<p class="muted panel-note">Nenhuma despesa lançada neste mês.</p>`}
+        </section>
+      </div>
+      <div class="col">
+        <section class="panel">
+          ${panelHead('Vendas por produto')}
+          ${byProduct.length ? `<div class="table-wrap"><table>
+            <thead><tr><th>Produto</th><th class="num">Qtd</th><th class="num">Faturamento</th><th class="num">Lucro bruto</th></tr></thead>
+            <tbody>${byProduct.map((r) => `<tr><td>${esc(r.name)}</td><td class="num">${num(r.qty)}</td><td class="num">${money(r.revenue)}</td><td class="num">${money(r.revenue - r.cost)}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td>Total</td><td class="num">${num(sum(byProduct, (r) => r.qty))}</td><td class="num">${money(ms.revenue)}</td><td class="num">${money(ms.revenue - ms.cost)}</td></tr></tfoot>
+          </table></div>` : emptyState(ICON.chart, 'Sem vendas neste mês')}
+        </section>
+        <section class="panel">
+          ${panelHead('Por forma de pagamento')}
+          <div class="table-wrap"><table>
+            <thead><tr><th>Forma</th><th class="num">Vendas</th><th class="num">Total</th><th class="num">Participação</th></tr></thead>
+            <tbody>${byPay.map((x) => `<tr><td>${x.pm}</td><td class="num">${x.count}</td><td class="num">${money(x.v)}</td><td class="num">${pct(ms.revenue ? x.v / ms.revenue * 100 : 0)}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </section>
+        <section class="panel">
+          ${panelHead('Por semana')}
+          <div class="table-wrap"><table class="table-weeks">
+            <thead><tr><th>Semana</th><th class="num">Vendas</th><th class="num">Total</th><th class="hide-print"></th></tr></thead>
+            <tbody>${weeks.map((w) => `<tr><td class="nowrap">Semana ${w.n} <span class="muted">· ${pad(w.a)}–${pad(w.b)}</span></td><td class="num">${w.count}</td><td class="num">${money(w.v)}</td><td class="cell-meter hide-print">${meterBar(w.v, weekMax)}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </section>
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-title"><h2>Despesas extras</h2></div>
-      <form class="no-print" data-submit="addExpense" novalidate>
-        <div class="grid2">
-          <label class="field"><span>Descrição <em>*</em></span><input id="expDesc" placeholder="Ex.: gás, entrega"></label>
-          <label class="field"><span>Valor (R$) <em>*</em></span><input id="expVal" inputmode="decimal" placeholder="0,00"></label>
-        </div>
-        <button class="btn btn-sm btn-block" type="submit">${ICON.plus} Lançar despesa</button>
-      </form>
-      <div class="mt">${ms.expensesList.length ? ms.expensesList.map((e) => `<div class="item"><div class="grow"><div class="title">${esc(e.desc)}</div></div><b>${money(e.value)}</b>
-        <button class="icon-btn danger no-print" data-action="deleteExpense" data-id="${e.id}" aria-label="Excluir despesa">${ICON.trash}</button></div>`).join('')
-        : '<p class="muted">Nenhuma despesa lançada.</p>'}</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><h2>Vendas por produto</h2></div>
-      ${byProduct.length ? `<div class="table-wrap"><table>
-        <thead><tr><th>Produto</th><th class="num">Qtd</th><th class="num">Faturamento</th><th class="num">Lucro bruto</th></tr></thead>
-        <tbody>${byProduct.map((r) => `<tr><td>${esc(r.name)}</td><td class="num">${num(r.qty)}</td><td class="num">${money(r.revenue)}</td><td class="num">${money(r.revenue - r.cost)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td>Total</td><td class="num">${num(sum(byProduct, (r) => r.qty))}</td><td class="num">${money(ms.revenue)}</td><td class="num">${money(ms.revenue - ms.cost)}</td></tr></tfoot>
-      </table></div>` : emptyState('📊', 'Sem vendas neste mês.')}
-    </div>
-
-    <div class="card">
-      <div class="card-title"><h2>Por forma de pagamento</h2></div>
-      <table><thead><tr><th>Forma</th><th class="num">Vendas</th><th class="num">Total</th><th class="num">%</th></tr></thead>
-      <tbody>${byPay.map((x) => `<tr><td>${x.pm}</td><td class="num">${x.count}</td><td class="num">${money(x.v)}</td><td class="num">${pct(ms.revenue ? x.v / ms.revenue * 100 : 0)}</td></tr>`).join('')}</tbody></table>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><h2>Por semana</h2></div>
-      ${hbars(weeks, (w) => w.v, (w) => `${w.count} venda(s) · ${money(w.v)}`)}
-    </div>
-
-    <div class="row gap no-print">
-      <button class="btn grow" data-action="printClosing">${ICON.print} PDF / Imprimir</button>
-      <button class="btn btn-outline grow" data-action="csvClosing">${ICON.download} CSV</button>
+    <div class="actions-bar no-print">
+      <button class="btn btn-secondary" data-action="csvClosing">${ICON.download}<span>Exportar CSV</span></button>
+      <button class="btn btn-primary" data-action="printClosing">${ICON.print}<span>Gerar PDF</span></button>
     </div>`;
 }
 /** Semanas do mês: 1–7, 8–14, 15–21, 22–28, 29–fim. */
@@ -888,33 +970,43 @@ function weeksOfMonth(m, sales) {
   for (let w = 0; w * 7 < last; w++) {
     const a = w * 7 + 1, b = Math.min(a + 6, last);
     const l = sales.filter((s) => { const d = +s.date.slice(8, 10); return d >= a && d <= b; });
-    weeks.push({ name: `Semana ${w + 1} (${pad(a)} a ${pad(b)})`, count: l.length, v: sum(l, (s) => s.total), sales: l });
+    weeks.push({ name: `Semana ${w + 1} (${pad(a)} a ${pad(b)})`, n: w + 1, a, b, count: l.length, v: sum(l, (s) => s.total), sales: l });
   }
   return weeks;
 }
 
-/* ---------- 6.7 Eventos e encomendas ---------- */
+/* ---------- 6.7 Agenda: eventos e encomendas ---------- */
 const evState = { month: thisMonth(), day: null, filter: 'proximos' };
+const MONTH_ABBR = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 function viewEvents() {
   const m = evState.month;
   const hols = holidaysBetween(m + '-01', m + '-' + pad(daysInMonth(m)));
+  const openN = db.events.filter((e) => e.status !== 'entregue').length;
   return `
-    <div class="card">
-      <div class="cal-head">
-        <button class="icon-btn" data-action="evMonth" data-d="-1" aria-label="Mês anterior">${ICON.left}</button>
-        <h2>${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}</h2>
-        <button class="icon-btn" data-action="evMonth" data-d="1" aria-label="Próximo mês">${ICON.right}</button>
+    ${pageHead('Agenda', `Eventos e encomendas · ${openN} em aberto`, `<button class="btn btn-primary hide-mobile" data-action="editEvent">${ICON.plus}<span>Novo evento</span></button>`)}
+    <div class="layout-agenda">
+      <aside class="col col-side">
+        <section class="panel">
+          <div class="cal-head">
+            <button class="icon-btn" data-action="evMonth" data-d="-1" aria-label="Mês anterior">${ICON.left}</button>
+            <h2>${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}</h2>
+            <button class="icon-btn" data-action="evMonth" data-d="1" aria-label="Próximo mês">${ICON.right}</button>
+          </div>
+          ${calendarHtml(m, hols)}
+          <div class="cal-legend"><span><i class="lg-event"></i>Evento</span><span><i class="lg-holiday"></i>Data comemorativa</span><span><i class="lg-today"></i>Hoje</span></div>
+        </section>
+        ${hols.length ? `<section class="panel">${panelHead('Datas comemorativas')}
+          ${hols.map((h) => `<div class="list-row hol-row"><span class="ico-badge tone-brand">${ICON.star}</span><div class="row-text">
+            <span class="row-title">${h.name} <span class="muted">· ${fmtDate(h.date)}, ${relDays(h.date)}</span></span><span class="row-meta">${h.tip}</span></div></div>`).join('')}</section>` : ''}
+      </aside>
+      <div class="col">
+        ${tabs([['proximos', 'Próximos'], ['todos', 'Todos'], ['pendente', 'Pendentes'], ['confirmado', 'Confirmados'], ['entregue', 'Entregues']]
+          .map(([v, label]) => ({ v, label })), evState.day ? '' : evState.filter, 'evFilter', 'v')}
+        ${evState.day ? `<div class="notice">${ICON.calendar}<p>Mostrando <b>${fmtDate(evState.day)}</b></p><button class="btn btn-sm btn-secondary" data-action="evDay" data-date="">Ver todos</button></div>` : ''}
+        <section class="panel" id="evList">${eventList()}</section>
       </div>
-      ${calendarHtml(m, hols)}
-      ${hols.length ? `<div class="mt">${hols.map((h) => `<div class="alert gold"><span class="emo">${h.emo}</span><span><b>${h.name}</b> — ${fmtDate(h.date)} (${relDays(h.date)})<br><small>Lembrete: ${h.tip}</small></span></div>`).join('')}</div>` : ''}
     </div>
-    <div class="chips">
-      ${[['proximos', 'Próximos'], ['todos', 'Todos'], ['pendente', 'Pendentes'], ['confirmado', 'Confirmados'], ['entregue', 'Entregues']]
-        .map(([k, l]) => `<button class="chip ${evState.filter === k && !evState.day ? 'active' : ''}" data-action="evFilter" data-v="${k}">${l}</button>`).join('')}
-    </div>
-    ${evState.day ? `<div class="banner"><span>Eventos em <b>${fmtDate(evState.day)}</b></span><button class="btn btn-sm btn-outline" data-action="evDay" data-date="">Ver todos</button></div>` : ''}
-    <div id="evList">${eventList()}</div>
-    <button class="fab" data-action="editEvent">${ICON.plus}<span>Novo evento</span></button>`;
+    <button class="fab show-mobile" data-action="editEvent">${ICON.plus}<span>Novo evento</span></button>`;
 }
 function calendarHtml(m, hols) {
   const [y, mm] = m.split('-').map(Number);
@@ -926,8 +1018,8 @@ function calendarHtml(m, hols) {
     const evs = db.events.filter((e) => e.date === date);
     const hol = hols.find((h) => h.date === date);
     const cls = ['day', date === t && 'today', hol && 'holiday', evState.day === date && 'selected'].filter(Boolean).join(' ');
-    cells.push(`<button class="${cls}" data-action="evDay" data-date="${date}" aria-label="${fmtDate(date)}${hol ? ' - ' + hol.name : ''}${evs.length ? ' - ' + evs.length + ' evento(s)' : ''}">
-      ${hol ? `<span class="hemo">${hol.emo}</span>` : ''}${d}<span class="dots">${evs.slice(0, 3).map(() => '<i></i>').join('')}</span></button>`);
+    cells.push(`<button class="${cls}" data-action="evDay" data-date="${date}" ${hol ? `title="${hol.name}"` : ''} aria-label="${fmtDate(date)}${hol ? ' - ' + hol.name : ''}${evs.length ? ' - ' + plural(evs.length, 'evento', 'eventos') : ''}">
+      <span class="dn num">${d}</span><span class="dots">${evs.slice(0, 3).map(() => '<i></i>').join('')}</span></button>`);
   }
   return `<div class="cal">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((w) => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>`;
 }
@@ -939,82 +1031,78 @@ function eventList() {
   else if (evState.filter !== 'todos') list = list.filter((e) => e.status === evState.filter);
   list.sort(byDateTime);
   if (evState.filter === 'entregue' && !evState.day) list.reverse();
-  if (!list.length) return emptyState('📅', 'Nenhum evento ou encomenda aqui.<br>Toque em <b>Novo evento</b>.');
+  if (!list.length) return emptyState(ICON.calendar, 'Nenhum evento aqui', 'Cadastre aniversários, encomendas e festas.', `<button class="btn btn-secondary" data-action="editEvent">${ICON.plus}<span>Novo evento</span></button>`);
   return list.map((e) => {
     const late = e.status !== 'entregue' && e.date < t;
     const rest = (e.value || 0) - (e.deposit || 0);
-    return `<div class="card ${late ? 'low' : ''}">
-      <div class="row between gap">
-        <div class="grow"><div class="title" style="font-weight:800">${esc(e.name)}</div>
-          <div class="meta muted">${e.client ? '👤 ' + esc(e.client) + ' · ' : ''}📅 ${fmtDate(e.date)}${e.time ? ' às ' + e.time : ''} <b>(${relDays(e.date)})</b></div></div>
-        <span class="badge ${STATUS[e.status].cls}">${STATUS[e.status].label}</span>
+    const d = parseYmd(e.date);
+    const tone = { pendente: 'warning', confirmado: 'info', entregue: 'success' }[e.status];
+    return `<article class="ev-row ${late ? 'is-late' : ''}">
+      <div class="ev-date"><span class="ev-day num">${d.getDate()}</span><span class="ev-month">${MONTH_ABBR[d.getMonth()]}</span></div>
+      <div class="ev-body">
+        <div class="ev-top"><h3>${esc(e.name)}</h3>${tag(STATUS[e.status].label, tone)}</div>
+        <p class="row-meta">${e.time ? e.time + ' · ' : ''}<span class="${late ? 'text-danger' : ''}">${relDays(e.date)}${late ? ' · atrasado' : ''}</span>${e.client ? ' · ' + esc(e.client) : ''}</p>
+        ${e.items.length ? `<p class="ev-items">${e.items.map((i) => { const p = prod(i.productId); return `${num(i.qty)}× ${esc(p ? p.name : 'Produto removido')}`; }).join(' · ')}</p>` : ''}
+        ${e.notes ? `<p class="ev-notes">${esc(e.notes)}</p>` : ''}
+        <dl class="ev-money"><div><dt>Valor</dt><dd class="num">${money(e.value)}</dd></div><div><dt>Sinal</dt><dd class="num">${money(e.deposit)}</dd></div>
+          <div><dt>A receber</dt><dd class="num ${rest > 0 ? 'text-warning' : 'text-success'}">${money(rest)}</dd></div></dl>
+        <div class="ev-actions">
+          <select class="input-sm" data-change="eventStatus" data-id="${e.id}" aria-label="Status de ${esc(e.name)}">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${k === e.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select>
+          ${e.status === 'entregue' && !e.saleId ? `<button class="btn btn-sm btn-secondary" data-action="eventToSale" data-id="${e.id}">Lançar como venda</button>` : ''}
+          ${e.saleId ? `<span class="row-meta ev-done">${ICON.check} Lançado nas vendas</span>` : ''}
+          <span class="grow"></span>
+          <button class="icon-btn" data-action="editEvent" data-id="${e.id}" aria-label="Editar ${esc(e.name)}">${ICON.edit}</button>
+          <button class="icon-btn" data-action="deleteEvent" data-id="${e.id}" aria-label="Excluir ${esc(e.name)}">${ICON.trash}</button>
+        </div>
       </div>
-      ${e.items.length ? `<div class="meta mt">${e.items.map((i) => { const p = prod(i.productId); return `${num(i.qty)}× ${esc(p ? p.name : 'Produto removido')}`; }).join(' · ')}</div>` : ''}
-      ${e.notes ? `<div class="meta"><i>${esc(e.notes)}</i></div>` : ''}
-      <div class="stock-line mt"><span>Valor <b>${money(e.value)}</b></span><span>Sinal <b>${money(e.deposit)}</b></span><span>A receber <b class="${rest > 0 ? 'm-mid' : 'm-good'}">${money(rest)}</b></span></div>
-      <div class="row gap">
-        <select class="grow" data-change="eventStatus" data-id="${e.id}" aria-label="Status">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${k === e.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select>
-        <button class="icon-btn" data-action="editEvent" data-id="${e.id}" aria-label="Editar">${ICON.edit}</button>
-        <button class="icon-btn danger" data-action="deleteEvent" data-id="${e.id}" aria-label="Excluir">${ICON.trash}</button>
-      </div>
-      ${e.status === 'entregue' && !e.saleId ? `<button class="btn btn-sm btn-outline btn-block mt" data-action="eventToSale" data-id="${e.id}">💰 Lançar como venda</button>` : ''}
-      ${e.saleId ? '<p class="hint">✓ Lançado nas vendas</p>' : ''}
-    </div>`;
+    </article>`;
   }).join('');
 }
 
 /* ---------- 6.8 Configurações e backup ---------- */
 let installPrompt = null;
+const setting = (icon, title, desc, action) => `<div class="setting"><span class="ico-badge">${icon}</span><div class="row-text"><span class="row-title">${title}</span><span class="row-meta">${desc}</span></div><div class="setting-action">${action}</div></div>`;
 function viewConfig() {
   const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
   return `
-    <div class="card">
-      <h2>Exportar todos os dados</h2>
-      <p class="muted">Uma planilha Excel (.xlsx) com <b>tudo</b>: resumo mensal, vendas, produtos, ficha técnica, insumos, eventos e despesas — uma aba para cada. Abre no Excel e no Google Planilhas.</p>
-      <div class="stack">
-        <button class="btn btn-block btn-lg" data-action="exportAll">${ICON.download} Exportar tudo (Excel)</button>
-        <button class="btn btn-block btn-outline" data-action="shareAll">📤 Compartilhar planilha</button>
-        <label class="btn btn-block btn-outline">${ICON.upload} Importar planilha<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-change="importXlsx" hidden></label>
-      </div>
-      <p class="hint">Para passar os dados para outro celular: <b>Compartilhar planilha</b> aqui → no outro aparelho, <b>Importar planilha</b>. A importação substitui os dados do aparelho que recebe.</p>
-    </div>
-    <div class="card">
-      <h2>Backup dos dados</h2>
-      <p class="muted">Seus dados ficam só neste aparelho. Faça backup com frequência (ex.: toda semana) e guarde no Google Drive ou WhatsApp.</p>
-      <div class="stack">
-        <button class="btn btn-block btn-outline" data-action="exportJson">${ICON.download} Exportar backup (JSON)</button>
-        <label class="btn btn-block btn-outline">${ICON.upload} Importar backup<input type="file" accept="application/json,.json" data-change="importJson" hidden></label>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Planilhas separadas (CSV)</h2>
-      <p class="muted">Um arquivo por assunto, se preferir.</p>
-      <div class="stack">
-        <button class="btn btn-block btn-outline" data-action="csvSales">${ICON.download} Vendas (todas)</button>
-        <button class="btn btn-block btn-outline" data-action="csvProducts">${ICON.download} Produtos e margens</button>
-        <button class="btn btn-block btn-outline" data-action="csvIngredients">${ICON.download} Matéria-prima e estoque</button>
-        <button class="btn btn-block btn-outline" data-action="csvEvents">${ICON.download} Eventos e encomendas</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Dados de exemplo</h2>
-      <p class="muted">Use para testar o app. A limpeza remove <b>somente</b> os registros de exemplo.</p>
-      <div class="stack">
-        <button class="btn btn-block btn-outline" data-action="loadSeed">🧁 Carregar dados de exemplo</button>
-        <button class="btn btn-block btn-outline" data-action="clearSeed" ${hasSeed() ? '' : 'disabled'}>🧹 Limpar dados de exemplo</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Instalar no celular</h2>
-      ${installPrompt ? `<button class="btn btn-block" data-action="install">📲 Instalar Lima Gourmet</button>` : ''}
-      <p class="muted"><b>Android (Chrome):</b> menu ⋮ → <i>Instalar app</i> ou <i>Adicionar à tela inicial</i>.<br>
-      <b>iPhone (Safari):</b> botão Compartilhar ⬆️ → <i>Adicionar à Tela de Início</i>.</p>
-    </div>
-    <div class="card">
-      <h2>Zona de perigo</h2>
-      <button class="btn btn-block btn-danger" data-action="wipeAll">${ICON.trash} Apagar todos os dados</button>
-    </div>
-    <p class="center muted"><small>Lima Gourmet v${APP_VERSION} · ${(bytes / 1024).toFixed(0)} KB usados · funciona offline</small></p>`;
+    ${pageHead('Configurações', 'Exportação, backup e instalação')}
+    <section class="panel">
+      ${panelHead('Exportar e compartilhar')}
+      ${setting(ICON.sheet, 'Planilha completa', 'Excel (.xlsx) com resumo mensal, vendas, produtos, ficha técnica, insumos, eventos e despesas — uma aba para cada.',
+        `<button class="btn btn-primary" data-action="exportAll">${ICON.download}<span>Exportar tudo (Excel)</span></button>`)}
+      ${setting(ICON.share, 'Compartilhar planilha', 'Envia a planilha completa por WhatsApp, e-mail ou Drive.',
+        `<button class="btn btn-secondary" data-action="shareAll">${ICON.share}<span>Compartilhar planilha</span></button>`)}
+      ${setting(ICON.upload, 'Importar planilha', 'Carrega uma planilha exportada pelo Lima Gourmet. Substitui os dados deste aparelho.',
+        `<label class="btn btn-secondary">${ICON.upload}<span>Importar planilha</span><input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-change="importXlsx" hidden></label>`)}
+    </section>
+    <section class="panel">
+      ${panelHead('Backup')}
+      <p class="panel-note muted">Os dados ficam só neste aparelho. Faça backup toda semana e guarde no Drive ou no WhatsApp.</p>
+      ${setting(ICON.database, 'Exportar backup', 'Arquivo .json com todos os dados.', `<button class="btn btn-secondary" data-action="exportJson">${ICON.download}<span>Exportar backup (JSON)</span></button>`)}
+      ${setting(ICON.upload, 'Importar backup', 'Restaura um arquivo .json. Substitui os dados atuais.', `<label class="btn btn-secondary">${ICON.upload}<span>Importar backup</span><input type="file" accept="application/json,.json" data-change="importJson" hidden></label>`)}
+    </section>
+    <section class="panel">
+      ${panelHead('Planilhas separadas (CSV)')}
+      ${[['csvSales', 'Vendas', 'Todas as vendas, item a item.'], ['csvProducts', 'Produtos e margens', 'Preços, custos e ficha técnica.'],
+        ['csvIngredients', 'Matéria-prima', 'Estoque, mínimo e fornecedores.'], ['csvEvents', 'Eventos e encomendas', 'Agenda com valores e status.']]
+        .map(([a, t, d]) => setting(ICON.sheet, t, d, `<button class="btn btn-sm btn-secondary" data-action="${a}">${ICON.download}<span>CSV</span></button>`)).join('')}
+    </section>
+    <section class="panel">
+      ${panelHead('Dados de exemplo')}
+      ${setting(ICON.book, 'Carregar exemplos', 'Produtos, insumos, vendas e eventos fictícios para testar.', `<button class="btn btn-secondary" data-action="loadSeed">Carregar</button>`)}
+      ${setting(ICON.trash, 'Remover exemplos', 'Apaga somente os registros de exemplo. Seus cadastros ficam.', `<button class="btn btn-secondary" data-action="clearSeed" ${hasSeed() ? '' : 'disabled'}>Remover</button>`)}
+    </section>
+    <section class="panel">
+      ${panelHead('Instalar no celular')}
+      ${installPrompt ? setting(ICON.phone, 'Instalar aplicativo', 'Adiciona o Lima Gourmet à tela inicial.', `<button class="btn btn-primary" data-action="install">Instalar</button>`) : ''}
+      ${setting(ICON.phone, 'Android (Chrome)', 'Menu ⋮ → Instalar app ou Adicionar à tela inicial.', '')}
+      ${setting(ICON.phone, 'iPhone (Safari)', 'Botão Compartilhar → Adicionar à Tela de Início.', '')}
+    </section>
+    <section class="panel panel-danger">
+      ${panelHead('Zona de risco')}
+      ${setting(ICON.alert, 'Apagar todos os dados', 'Remove tudo deste aparelho. Não pode ser desfeito.', `<button class="btn btn-danger" data-action="wipeAll">Apagar tudo</button>`)}
+    </section>
+    <p class="footnote">Lima Gourmet ${APP_VERSION} · ${(bytes / 1024).toFixed(0)} KB armazenados · funciona offline</p>`;
 }
 
 /* =====================================================================
@@ -1037,7 +1125,7 @@ const actions = {
   /* --- Produto --- */
   addRecipeRow() { draft.recipe.push({ ingredientId: '', qty: '' }); $('#recipeBox').innerHTML = recipeRows(); },
   removeRecipeRow(ds) { draft.recipe.splice(+ds.idx, 1); $('#recipeBox').innerHTML = recipeRows(); $('#costBox').innerHTML = costBoxHtml(); },
-  removePhoto() { draft.photo = ''; $('#photoPrev').innerHTML = thumbHtml(draft); $('#btnRemovePhoto').classList.add('hidden'); },
+  removePhoto() { draft.photo = ''; $('#photoPrev').innerHTML = thumbHtml(draft, 'lg'); $('#btnRemovePhoto').classList.add('hidden'); },
   async deleteProduct(ds) {
     const p = prod(ds.id);
     const nEv = db.events.filter((e) => e.status !== 'entregue' && e.items.some((i) => i.productId === p.id)).length;
@@ -1061,7 +1149,8 @@ const actions = {
           <label class="field"><span>Estoque mínimo</span><input id="iMin" inputmode="decimal" value="${numField(i?.minStock ?? 0)}"></label>
         </div>
         <label class="field"><span>Fornecedor</span><input id="iSup" value="${esc(i?.supplier)}" placeholder="Opcional"></label>
-        <button class="btn btn-block btn-lg" type="submit">Salvar</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar</button>
+        ${i ? `<button type="button" class="btn btn-ghost btn-block text-danger mt" data-action="deleteIngredient" data-id="${i.id}">${ICON.trash}<span>Excluir insumo</span></button>` : ''}
       </form>`);
   },
   async deleteIngredient(ds) {
@@ -1071,7 +1160,7 @@ const actions = {
     if (!await confirmDialog(msg, { ok: 'Excluir', danger: true })) return;
     used.forEach((p) => { p.recipe = p.recipe.filter((r) => r.ingredientId !== i.id); });
     db.ingredients = db.ingredients.filter((x) => x.id !== i.id);
-    save(); toast('Insumo excluído.'); refresh();
+    save(); closeModal(); toast('Insumo excluído.'); refresh();
   },
   stockIn(ds) {
     const i = ing(ds.id);
@@ -1083,7 +1172,7 @@ const actions = {
           <label class="field"><span>Valor total pago (R$)</span><input id="sPaid" inputmode="decimal" placeholder="Opcional"></label>
         </div>
         <label class="row gap field"><input type="checkbox" id="sUpd" checked> Atualizar custo por unidade com o preço desta compra</label>
-        <button class="btn btn-block btn-lg" type="submit">Registrar entrada</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Registrar entrada</button>
       </form>`);
     setTimeout(() => $('#sQty')?.focus(), 250);
   },
@@ -1094,7 +1183,7 @@ const actions = {
       <form data-submit="saveStockAdjust" data-id="${i.id}" novalidate>
         <label class="field"><span>Estoque real contado (${i.unit}) <em>*</em></span><input id="aQty" inputmode="decimal" value="${numField(i.stock)}"></label>
         <p class="hint">Use para corrigir perdas, quebras ou após contar o estoque.</p>
-        <button class="btn btn-block btn-lg" type="submit">Salvar ajuste</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar ajuste</button>
       </form>`);
   },
 
@@ -1123,7 +1212,7 @@ const actions = {
     renderSaleParts();
     $('#dayList').innerHTML = dayListHtml();
     if (neg.length) toast(`Venda de ${money(sale.total)} registrada. Atenção: estoque negativo de ${neg.join(', ')}.`, 'error');
-    else toast(`✓ Venda de ${money(sale.total)} registrada!`, 'ok');
+    else toast(`Venda de ${money(sale.total)} registrada`, 'ok');
   },
   async deleteSale(ds) {
     const s = db.sales.find((x) => x.id === ds.id);
@@ -1137,14 +1226,14 @@ const actions = {
         ${s.items.map((i, idx) => `<div class="item"><div class="grow"><div class="title">${esc(i.name)}</div><div class="meta">${money(i.price)} cada</div></div>
           <input style="width:90px" inputmode="decimal" id="eq${idx}" value="${numField(i.qty)}" aria-label="Quantidade"></div>`).join('')}
         <p class="hint">Coloque 0 para remover um item.</p>
-        <h3 class="mt">Forma de pagamento</h3>
-        <div class="chips pay">${PAYMENTS.map((pm) => `<label class="chip ${pm === s.payment ? 'active' : ''}" style="display:flex;align-items:center;justify-content:center">
-          <input type="radio" name="ePay" value="${pm}" ${pm === s.payment ? 'checked' : ''} hidden data-change="radioChip">${pm}</label>`).join('')}</div>
+        <span class="label">Forma de pagamento</span>
+        <div class="segmented">${PAYMENTS.map((pm) => `<label class="seg ${pm === s.payment ? 'is-active' : ''}">
+          <input type="radio" name="ePay" value="${pm}" ${pm === s.payment ? 'checked' : ''} class="sr-only" data-change="radioChip">${pm}</label>`).join('')}</div>
         <div class="grid2">
           <label class="field"><span>Cliente</span><input id="eClient" value="${esc(s.client)}"></label>
           <label class="field"><span>Data</span><input type="date" id="eDate" value="${s.date}" max="${today()}"></label>
         </div>
-        <button class="btn btn-block btn-lg" type="submit">Salvar alterações</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar alterações</button>
       </form>`);
   },
 
@@ -1176,7 +1265,7 @@ const actions = {
         </div>
         <h3>Produtos e quantidades</h3>
         <div id="evItems">${evItemsHtml()}</div>
-        <button type="button" class="btn btn-sm btn-outline" data-action="evAddItem">${ICON.plus} Adicionar produto</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-action="evAddItem">${ICON.plus} Adicionar produto</button>
         <p class="hint" id="evSuggest">${evSuggestHtml()}</p>
         <div class="grid2 mt">
           <label class="field"><span>Valor total (R$) <em>*</em></span><input id="evValue" inputmode="decimal" value="${numField(evDraft.value)}" placeholder="0,00"></label>
@@ -1184,7 +1273,7 @@ const actions = {
         </div>
         <label class="field"><span>Status</span><select id="evStatus">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${k === evDraft.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select></label>
         <label class="field"><span>Observações</span><textarea id="evNotes" placeholder="Sabores, decoração, endereço…">${esc(evDraft.notes)}</textarea></label>
-        <button class="btn btn-block btn-lg" type="submit">Salvar evento</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar evento</button>
       </form>`);
   },
   evAddItem() { syncEvItems(); evDraft.items.push({ productId: '', qty: 1 }); $('#evItems').innerHTML = evItemsHtml(); },
@@ -1201,18 +1290,18 @@ const actions = {
     openModal(`${modalHead('Lançar pedido como venda')}
       <p><b>${esc(e.name)}</b> — ${money(e.value)}<br><span class="muted">Entra no faturamento e dá baixa no estoque dos insumos.</span></p>
       <form data-submit="saveEventSale" data-id="${e.id}" novalidate>
-        <h3>Forma de pagamento</h3>
-        <div class="chips pay">${PAYMENTS.map((pm, k) => `<label class="chip ${k === 0 ? 'active' : ''}" style="display:flex;align-items:center;justify-content:center">
-          <input type="radio" name="esPay" value="${pm}" ${k === 0 ? 'checked' : ''} hidden data-change="radioChip">${pm}</label>`).join('')}</div>
+        <span class="label">Forma de pagamento</span>
+        <div class="segmented">${PAYMENTS.map((pm, k) => `<label class="seg ${k === 0 ? 'is-active' : ''}">
+          <input type="radio" name="esPay" value="${pm}" ${k === 0 ? 'checked' : ''} class="sr-only" data-change="radioChip">${pm}</label>`).join('')}</div>
         <label class="field"><span>Data da venda</span><input type="date" id="esDate" value="${date}" max="${today()}"></label>
-        <button class="btn btn-block btn-lg" type="submit">Lançar venda</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Lançar venda</button>
       </form>`);
   },
 
   /* --- Configurações --- */
   exportJson,
-  exportAll: exportAllXlsx,
-  shareAll: shareAllXlsx,
+  exportAll: (ds, el) => withBusy(el, 'Gerando planilha…', exportAllXlsx),
+  shareAll: (ds, el) => withBusy(el, 'Preparando…', shareAllXlsx),
   csvSales: exportSalesCsv,
   csvProducts: exportProductsCsv,
   csvIngredients: exportIngredientsCsv,
@@ -1257,7 +1346,7 @@ const changeHandlers = {
     if (!f) return;
     try {
       draft.photo = await resizeImage(f);
-      $('#photoPrev').innerHTML = thumbHtml(draft);
+      $('#photoPrev').innerHTML = thumbHtml(draft, 'lg');
       $('#btnRemovePhoto').classList.remove('hidden');
     } catch { toast('Não foi possível ler a imagem.', 'error'); }
   },
@@ -1271,9 +1360,9 @@ const changeHandlers = {
     if (e.status === 'entregue' && !e.saleId) actions.eventToSale({ id: e.id });
   },
   evItemChange() { syncEvItems(); $('#evSuggest').innerHTML = evSuggestHtml(); },
-  radioChip(el) { $$(`input[name="${el.name}"]`).forEach((r) => r.parentElement.classList.toggle('active', r.checked)); },
+  radioChip(el) { $$(`input[name="${el.name}"]`).forEach((r) => r.parentElement.classList.toggle('is-active', r.checked)); },
   importJson(el) { const f = el.files[0]; if (f) importJson(f); el.value = ''; },
-  importXlsx(el) { const f = el.files[0]; if (f) importXlsx(f); el.value = ''; },
+  importXlsx(el) { const f = el.files[0]; if (f) { toast('Lendo planilha…'); importXlsx(f); } el.value = ''; },
 };
 const inputHandlers = {
   catSearch(el) { catState.q = el.value; $('#catList').innerHTML = catalogList(); },
@@ -1405,7 +1494,7 @@ const submitHandlers = {
     sale.total = round(e.value); save(); // garante o valor exato combinado
     e.saleId = sale.id; e.status = 'entregue'; save();
     closeModal(); refresh();
-    toast(neg.length ? `Venda lançada. Estoque negativo: ${neg.join(', ')}` : `✓ Venda de ${money(sale.total)} lançada!`, neg.length ? 'error' : 'ok');
+    toast(neg.length ? `Venda lançada. Estoque negativo: ${neg.join(', ')}` : `Venda de ${money(sale.total)} lançada`, neg.length ? 'error' : 'ok');
   },
 };
 
@@ -1733,13 +1822,14 @@ async function importXlsx(file) {
 }
 
 /* ---------- Roteador (hash) ---------- */
+// label: rótulo curto (barra inferior do celular) · long: rótulo da barra lateral (computador)
 const NAV = [
-  { r: 'dashboard', label: 'Início', icon: 'home' },
-  { r: 'vendas', label: 'Vendas', icon: 'cart' },
-  { r: 'catalogo', label: 'Catálogo', icon: 'book' },
-  { r: 'insumos', label: 'Insumos', icon: 'box' },
-  { r: 'eventos', label: 'Eventos', icon: 'calendar' },
-  { r: 'fechamento', label: 'Mês', icon: 'chart' },
+  { r: 'dashboard', label: 'Início', long: 'Visão geral', icon: 'home' },
+  { r: 'vendas', label: 'Vendas', long: 'Vendas', icon: 'cart' },
+  { r: 'catalogo', label: 'Catálogo', long: 'Catálogo', icon: 'book' },
+  { r: 'insumos', label: 'Insumos', long: 'Matéria-prima', icon: 'box' },
+  { r: 'eventos', label: 'Agenda', long: 'Agenda', icon: 'calendar' },
+  { r: 'fechamento', label: 'Mês', long: 'Fechamento', icon: 'chart' },
 ];
 const ROUTES = {
   dashboard: { title: 'Início', view: viewDashboard },
@@ -1752,7 +1842,7 @@ const ROUTES = {
   config: { title: 'Configurações e backup', view: viewConfig },
 };
 let currentRoute = '';
-function setTitle(t) { $('#pageTitle').textContent = t; document.title = `${t} · Lima Gourmet`; }
+function setTitle(t) { document.title = `${t} · Lima Gourmet`; }
 
 function navigate() {
   const [r, param] = location.hash.replace(/^#/, '').split('/');
@@ -1762,7 +1852,11 @@ function navigate() {
   setTitle(route.title);
   $('#view').innerHTML = route.view(param);
   const active = route.nav || name;
-  $$('#bottomnav a').forEach((a) => a.classList.toggle('active', a.dataset.r === active));
+  $$('#bottomnav a, #sidenav a').forEach((a) => {
+    const on = a.dataset.r === active;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
   if (currentRoute !== location.hash) window.scrollTo(0, 0);
   currentRoute = location.hash;
 }
@@ -1778,7 +1872,9 @@ function refresh() {
 
 /* ---------- Inicialização ---------- */
 function init() {
-  $('#bottomnav').innerHTML = NAV.map((n) => `<a href="#${n.r}" data-r="${n.r}"><span class="ico">${ICON[n.icon]}</span>${n.label}</a>`).join('');
+  $('#bottomnav').innerHTML = NAV.map((n) => `<a href="#${n.r}" data-r="${n.r}">${ICON[n.icon]}<span>${n.label}</span></a>`).join('');
+  $('#sidenav').innerHTML = NAV.map((n) => `<a href="#${n.r}" data-r="${n.r}">${ICON[n.icon]}<span>${n.long}</span></a>`).join('')
+    + `<a href="#config" data-r="config" class="sidenav-foot">${ICON.gear}<span>Configurações</span></a>`;
   $('#btnConfig').innerHTML = ICON.gear;
   const firstRun = load();
   if (firstRun) loadSeed(); // primeiro uso: carrega exemplos para testar

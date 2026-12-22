@@ -30,7 +30,7 @@ jobs:
       - name: Preparar arquivos do site
         run: |
           mkdir -p _site
-          cp -r index.html style.css app.js manifest.json sw.js icons .nojekyll _site/
+          cp -r index.html style.css app.js manifest.json sw.js icons fonts .nojekyll _site/
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5

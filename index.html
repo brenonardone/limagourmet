@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lima Gourmet</title>
-  <meta name="description" content="Gestão da loja de sobremesas Lima Gourmet: vendas, catálogo, estoque, eventos e fechamento do mês.">
-  <meta name="theme-color" content="#C9A24B">
+  <meta name="description" content="Gestão da loja de sobremesas Lima Gourmet: vendas, catálogo, estoque, agenda e fechamento do mês.">
+  <meta name="theme-color" content="#FFF8E7">
 
   <!-- PWA -->
   <link rel="manifest" href="manifest.json">
@@ -16,44 +16,55 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Lima Gourmet">
 
+  <!-- Fontes locais (funcionam offline): Fraunces nos títulos, Inter na interface -->
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Barra superior -->
+  <a class="skip-link" href="#view">Pular para o conteúdo</a>
+
+  <!-- Barra lateral (computador e tablet na horizontal) -->
+  <aside class="sidebar" aria-label="Menu">
+    <a class="brand" href="#dashboard">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <span class="brand-text"><strong>Lima Gourmet</strong><small>Confeitaria</small></span>
+    </a>
+    <nav id="sidenav" class="sidenav" aria-label="Navegação principal"></nav>
+  </aside>
+
+  <!-- Barra superior (celular) -->
   <header class="topbar">
-    <a class="brand" href="#dashboard" aria-label="Lima Gourmet - início">
-      <img src="icons/icon-192.png" alt="" width="34" height="34">
-      <span>
-        <strong>Lima Gourmet</strong>
-        <small id="pageTitle">Início</small>
-      </span>
+    <a class="brand" href="#dashboard" aria-label="Lima Gourmet, visão geral">
+      <img src="icons/icon-192.png" alt="" width="28" height="28">
+      <strong>Lima Gourmet</strong>
     </a>
     <a class="icon-btn" href="#config" aria-label="Configurações e backup" id="btnConfig"></a>
   </header>
 
-  <!-- Conteúdo da aba atual (renderizado pelo app.js) -->
+  <!-- Conteúdo da tela atual (renderizado pelo app.js) -->
   <main id="view" class="view" tabindex="-1"></main>
 
-  <!-- Navegação inferior fixa -->
+  <!-- Navegação inferior (celular) -->
   <nav class="bottomnav" id="bottomnav" aria-label="Navegação principal"></nav>
 
-  <!-- Modal (folha inferior) genérico -->
+  <!-- Modal: folha inferior no celular, diálogo no computador -->
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal-backdrop" data-action="closeModal"></div>
     <div class="modal-sheet" role="dialog" aria-modal="true">
-      <div class="modal-handle"></div>
+      <div class="modal-handle" aria-hidden="true"></div>
       <div id="modalBody"></div>
     </div>
   </div>
 
-  <!-- Diálogo de confirmação -->
+  <!-- Confirmação -->
   <div class="modal confirm" id="confirm" aria-hidden="true">
     <div class="modal-backdrop"></div>
-    <div class="confirm-box" role="alertdialog" aria-modal="true">
+    <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmMsg">
       <p id="confirmMsg"></p>
-      <div class="row gap">
-        <button class="btn btn-outline" id="confirmNo">Cancelar</button>
-        <button class="btn" id="confirmYes">Confirmar</button>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="confirmNo">Cancelar</button>
+        <button class="btn btn-primary" id="confirmYes">Confirmar</button>
       </div>
     </div>
   </div>
