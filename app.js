@@ -79,7 +79,7 @@ function relDays(date) {
    2. BANCO DE DADOS LOCAL E REGRAS DE NEGÓCIO
    ===================================================================== */
 const STORAGE_KEY = 'limagourmet:v1';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 const PAYMENTS = ['Pix', 'Dinheiro', 'Cartão'];
 const UNITS = ['kg', 'g', 'L', 'ml', 'un'];
@@ -551,6 +551,12 @@ function tabs(items, active, action, key) {
 }
 const tag = (text, tone = '') => `<span class="tag ${tone ? 'tone-' + tone : ''}">${text}</span>`;
 const stat = (label, value, meta = '', tone = '') => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value num ${tone}">${value}</span>${meta ? `<span class="stat-meta">${meta}</span>` : ''}</div>`;
+/** Variação percentual em relação a um período anterior (seta + cor semântica). */
+function delta(cur, prev, label) {
+  if (!prev) return cur ? `<span class="delta">sem base ${label}</span>` : '';
+  const v = (cur - prev) / prev * 100, up = v >= 0.05, down = v <= -0.05;
+  return `<span class="delta ${up ? 'is-up' : down ? 'is-down' : ''}">${up ? '↑' : down ? '↓' : '='} ${pct(Math.abs(v))} <span>${label}</span></span>`;
+}
 const alertRow = (tone, icon, title, meta, href) => `<a class="row-link" href="${href}"><span class="ico-badge tone-${tone}">${icon}</span><span class="row-text"><span class="row-title">${title}</span><span class="row-meta">${meta}</span></span>${ICON.chevron}</a>`;
 
 /** Gráfico de barras em HTML/CSS (sem bibliotecas, funciona offline).
@@ -587,6 +593,12 @@ function viewDashboard() {
   const next = pending.filter((e) => e.date >= t && e.date <= addDays(t, 7)).sort(byDateTime);
   const hols = holidaysBetween(t, addDays(t, HOLIDAY_REMINDER_DAYS));
   const d = new Date();
+  // Mesmo dia da semana anterior e mesmo intervalo (dia 1 até hoje) do mês anterior
+  const lastWeekTotal = sum(salesOn(addDays(t, -7)), (s) => s.total);
+  const pm = new Date(d.getFullYear(), d.getMonth() - 1, 1), pmKey = ymd(pm).slice(0, 7);
+  const pmEnd = `${pmKey}-${pad(Math.min(d.getDate(), new Date(pm.getFullYear(), pm.getMonth() + 1, 0).getDate()))}`;
+  const prevPeriod = db.sales.filter((s) => s.date >= `${pmKey}-01` && s.date <= pmEnd);
+  const prevRev = sum(prevPeriod, (s) => s.total), prevTicket = prevPeriod.length ? prevRev / prevPeriod.length : 0;
   const greet = d.getHours() < 12 ? 'Bom dia' : d.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
 
   const groups = [
@@ -606,10 +618,10 @@ function viewDashboard() {
       `<a class="btn btn-primary" href="#vendas">${ICON.plus}<span>Nova venda</span></a>`)}
     ${hasSeed() ? `<div class="notice">${ICON.info}<p>Você está vendo <b>dados de exemplo</b>. Remova-os quando começar a usar de verdade.</p><button class="btn btn-sm btn-secondary" data-action="clearSeed">Remover exemplos</button></div>` : ''}
     <section class="stats" aria-label="Indicadores">
-      ${stat('Vendas hoje', money(dayTotal), plural(daySales.length, 'venda', 'vendas'))}
-      ${stat('Vendas no mês', money(ms.revenue), plural(ms.count, 'venda', 'vendas'))}
+      ${stat('Vendas hoje', money(dayTotal), `${plural(daySales.length, 'venda', 'vendas')}${delta(dayTotal, lastWeekTotal, `vs. ${WD_LONG[d.getDay()].split('-')[0]} ${d.getDay() === 0 || d.getDay() === 6 ? 'passado' : 'passada'}`)}`)}
+      ${stat('Vendas no mês', money(ms.revenue), `${plural(ms.count, 'venda', 'vendas')}${delta(ms.revenue, prevRev, `vs. ${MONTHS[pm.getMonth()].toLowerCase().slice(0, 3)}`)}`)}
       ${stat('Lucro estimado', money(ms.profit), 'já descontadas as despesas', ms.profit < 0 ? 'is-neg' : '')}
-      ${stat('Ticket médio', money(ms.ticket), MONTHS[d.getMonth()])}
+      ${stat('Ticket médio', money(ms.ticket), delta(ms.ticket, prevTicket, `vs. ${MONTHS[pm.getMonth()].toLowerCase().slice(0, 3)}`) || MONTHS[d.getMonth()])}
     </section>
     <div class="layout-2">
       <div class="col">
@@ -812,7 +824,7 @@ function ingredientList() {
 }
 
 /* ---------- 6.5 Vendas do dia ---------- */
-const saleState = { cart: [], date: today(), payment: 'Pix', client: '' };
+const saleState = { cart: [], date: today(), payment: 'Pix', client: '', cat: 'Todos' };
 const paySegmented = (active, action) => `<div class="segmented" role="radiogroup" aria-label="Forma de pagamento">${PAYMENTS.map((pm) =>
   `<button type="button" class="seg ${pm === active ? 'is-active' : ''}" role="radio" aria-checked="${pm === active}" data-action="${action}" data-v="${pm}">${pm}</button>`).join('')}</div>`;
 function viewSales() {
@@ -822,14 +834,22 @@ function viewSales() {
       `<div class="date-ctl">${isToday ? '' : `<button class="btn btn-sm btn-ghost" data-action="saleToday">Voltar para hoje</button>`}
         <input type="date" class="input-sm" value="${s.date}" max="${today()}" data-change="saleDate" aria-label="Data das vendas"></div>`)}
     <div class="sales-layout">
-      <div class="tiles" id="tiles">${saleTiles()}</div>
+      <div class="tiles-area">${saleCatTabs()}<div class="tiles" id="tiles">${saleTiles()}</div></div>
       <div id="cartBox" class="${s.cart.length ? '' : 'is-empty'}">${cartHtml()}</div>
       <div id="dayList">${dayListHtml()}</div>
     </div>
     <div id="cartBar">${cartBarHtml()}</div>`;
 }
+/** Abas de categoria: só aparecem quando há mais de uma categoria ativa. */
+function saleCatTabs() {
+  const act = db.products.filter((p) => p.active);
+  const cats = [...new Set(act.map((p) => p.category))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  if (cats.length < 2) return '';
+  if (saleState.cat !== 'Todos' && !cats.includes(saleState.cat)) saleState.cat = 'Todos';
+  return tabs(['Todos', ...cats].map((c) => ({ v: c, label: c, count: c === 'Todos' ? act.length : act.filter((p) => p.category === c).length })), saleState.cat, 'saleCat', 'cat');
+}
 function saleTiles() {
-  const list = db.products.filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const list = db.products.filter((p) => p.active && (saleState.cat === 'Todos' || p.category === saleState.cat)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   if (!list.length) return `<div class="tiles-empty">${emptyState(ICON.book, 'Nenhum produto ativo', 'Ative ou cadastre produtos no catálogo.', `<a class="btn btn-secondary" href="#catalogo">Ir para o catálogo</a>`)}</div>`;
   return list.map((p) => {
     const inCart = saleState.cart.find((c) => c.productId === p.id);
@@ -920,7 +940,7 @@ function viewClosing() {
               <div class="result"><dt>Lucro líquido</dt><dd class="num ${ms.profit < 0 ? 'is-neg' : 'is-pos'}">${money(ms.profit)}</dd></div>
             </dl>
           </div>
-          <div class="stats stats-inline">${stat('Margem líquida', pct(marginTotal))}${stat('Ticket médio', money(ms.ticket))}${stat('Vendas', String(ms.count))}</div>
+          <div class="stats stats-inline">${stat('Margem', pct(marginTotal))}${stat('Ticket médio', money(ms.ticket))}${stat('Vendas', String(ms.count))}</div>
         </section>
         <section class="panel">
           ${panelHead('Despesas extras', `<span class="num">${money(ms.expenses)}</span>`)}
@@ -938,9 +958,9 @@ function viewClosing() {
         <section class="panel">
           ${panelHead('Vendas por produto')}
           ${byProduct.length ? `<div class="table-wrap"><table>
-            <thead><tr><th>Produto</th><th class="num">Qtd</th><th class="num">Faturamento</th><th class="num">Lucro bruto</th></tr></thead>
-            <tbody>${byProduct.map((r) => `<tr><td>${esc(r.name)}</td><td class="num">${num(r.qty)}</td><td class="num">${money(r.revenue)}</td><td class="num">${money(r.revenue - r.cost)}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td>Total</td><td class="num">${num(sum(byProduct, (r) => r.qty))}</td><td class="num">${money(ms.revenue)}</td><td class="num">${money(ms.revenue - ms.cost)}</td></tr></tfoot>
+            <thead><tr><th>Produto</th><th class="num hide-mobile">Qtd</th><th class="num">Faturamento</th><th class="num">Lucro bruto</th></tr></thead>
+            <tbody>${byProduct.map((r) => `<tr><td>${esc(r.name)}<span class="cell-sub show-mobile num">${num(r.qty)} un</span></td><td class="num hide-mobile">${num(r.qty)}</td><td class="num">${money(r.revenue)}</td><td class="num">${money(r.revenue - r.cost)}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td>Total</td><td class="num hide-mobile">${num(sum(byProduct, (r) => r.qty))}</td><td class="num">${money(ms.revenue)}</td><td class="num">${money(ms.revenue - ms.cost)}</td></tr></tfoot>
           </table></div>` : emptyState(ICON.chart, 'Sem vendas neste mês')}
         </section>
         <section class="panel">
@@ -1188,6 +1208,7 @@ const actions = {
   },
 
   /* --- Vendas --- */
+  saleCat(ds) { saleState.cat = ds.cat; refresh(); },
   addToCart(ds) {
     const c = saleState.cart.find((x) => x.productId === ds.id);
     if (c) c.qty++; else saleState.cart.push({ productId: ds.id, qty: 1 });
