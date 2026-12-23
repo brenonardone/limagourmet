@@ -4,7 +4,7 @@
    Estratégia: responde do cache (rápido/offline) e atualiza em segundo
    plano pela rede. Ao publicar uma nova versão, aumente CACHE_VERSION.
    ===================================================================== */
-const CACHE_VERSION = 'lima-gourmet-v5';
+const CACHE_VERSION = 'lima-gourmet-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -36,6 +36,8 @@ self.addEventListener('activate', (event) => {
 // Busca: cache primeiro, atualizando em segundo plano (stale-while-revalidate)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  // Só arquivos do próprio app: chamadas à API do GitHub (sincronização) e
+  // qualquer outro endereço externo passam direto pela rede, sem cache.
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   event.respondWith(

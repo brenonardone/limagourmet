@@ -39,6 +39,38 @@ Para começar de verdade: **Início → Limpar** (ou ⚙️ → *Limpar dados de
 
 > ⚠️ **Faça backup!** Os dados ficam só no aparelho. Se limpar os dados do navegador ou trocar de celular, eles se perdem. Use ⚙️ → **Exportar backup (JSON)** toda semana e guarde no Google Drive/WhatsApp. Para levar a outro celular, use **Importar backup**.
 
+## Sincronização com o GitHub (opcional)
+
+Guarda os dados num arquivo `dados.json` do seu repositório, numa branch separada. Assim nada se perde ao limpar o navegador ou trocar de celular, e dá para usar o app em mais de um aparelho.
+
+> ⚠️ **Use um repositório PRIVADO.** Num repositório público, qualquer pessoa pode ver no github.com as vendas, os clientes e os valores. O app mostra um aviso quando o repositório é público. Uma saída é criar um repositório privado só para os dados (por exemplo, `limagourmet-dados`), já que o GitHub Pages do site precisa de um repositório público nos planos gratuitos.
+
+**1. Criar o token (uma vez):**
+1. Abra github.com › **Settings** › **Developer settings** › **Personal access tokens** › **Fine-grained tokens** › **Generate new token**.
+2. Em **Repository access**, escolha **Only select repositories** e marque só o repositório dos dados.
+3. Em **Permissions › Repository permissions**, coloque **Contents: Read and write**.
+4. Gere o token e copie (ele começa com `github_pat_`).
+
+**2. Conectar no app:** abra ⚙️ **Configurações › Sincronização**. Preencha:
+- **Repositório:** no formato `usuario/repositorio`. Ele já vem preenchido quando o app está em `usuario.github.io/repositorio`.
+- **Branch:** o padrão é `dados`. Se ela não existir, o app cria.
+- **Token:** o que você copiou no passo 1.
+
+Toque em **Conectar**.
+
+**Como funciona:**
+- **Quando envia:** cada alteração é enviada uns 4 segundos depois, e várias mudanças seguidas vão num envio só. O app também busca os dados ao abrir, ao voltar para ele e quando a internet volta, e tenta enviar o que estiver pendente ao fechar.
+- **Branch principal recusada:** o app nunca grava na branch principal, a que publica o site.
+- **Ao conectar:**
+  - Aparelho vazio, ou só com os exemplos: recupera tudo do GitHub.
+  - GitHub vazio: envia os dados do aparelho.
+  - Os dois com dados diferentes: o app pergunta qual versão manter.
+- **Mudanças nos dois lados:** vale a versão alterada por último.
+- **Cópias de segurança:** a versão substituída fica guardada em **Configurações › Cópias de segurança** (as 8 últimas), com o botão **Restaurar**.
+- **Sem internet:** a alteração fica pendente e é enviada depois. Se a sincronização falhar, aparece uma faixa na tela inicial.
+- **Onde fica o token:** só no aparelho. Ele não entra no backup, nas planilhas, nas cópias nem no `dados.json`. Para tirar, toque em **Desconectar**.
+- **Formato do arquivo:** o `dados.json` tem o mesmo formato do backup (.json), mais o campo `atualizadoEm`.
+
 ## Publicar no GitHub Pages
 
 1. Envie os arquivos para a branch **`main`** do repositório no GitHub.

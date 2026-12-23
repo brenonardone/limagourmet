@@ -416,6 +416,22 @@ select.input-sm { padding-right: 30px; background-position: right 8px center; }
 .notice > svg { color: var(--gold-700); }
 .notice p { flex: 1; }
 .notice a { font-weight: 600; }
+/* Faixa de erro (sincronização) e aviso dentro de painel */
+a.notice { text-decoration: none; color: inherit; }
+.notice-danger { background: var(--crit-soft); border-color: var(--danger-line); }
+.notice-danger > svg { color: var(--crit); }
+.notice-link { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.panel-inset { margin: var(--sp-3) var(--sp-4); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+@media (max-width: 559px) { .grid-2 { grid-template-columns: 1fr; gap: 0; } }
+.sync-status { font-size: var(--fs-sm); color: var(--muted); }
+.sync-status.is-success { color: var(--ok); }
+.sync-status.is-warning { color: var(--warn); }
+.sync-status.is-danger { color: var(--crit); }
+.sync-status.is-info { color: var(--info); }
+.choice-list { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.choice { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.choice .btn { margin-top: var(--sp-2); }
 
 /* Indicadores */
 .stats {
